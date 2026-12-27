@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2233">
+<title>لمحة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&display=swap">
+<style>
+body{margin:0}
+
+/* layout: immersive photo cards, floating glass capsules, bottom dock */
+:root{color-scheme:dark;--bg:#0b2233;--fg:#f4f8fb;--dim:#c3d3df;--coral:#ff7a66;--sun:#ffc65c;--sea:#3fd0c9;--glass:rgba(255,255,255,.12);--line:rgba(255,255,255,.28)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 "Readex Pro",system-ui,sans-serif;direction:rtl;min-height:100vh}
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sky i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.5;animation:drift 18s ease-in-out infinite alternate}
+.sky i:nth-child(1){background:var(--sea);top:-25vmax;right:-30vmax}
+.sky i:nth-child(2){background:var(--coral);bottom:-35vmax;left:-30vmax;animation-delay:-6s}
+.sky i:nth-child(3){background:#4b6bff;top:30%;left:-40vmax;animation-delay:-11s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+main{position:relative;z-index:1;max-width:460px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 110px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(255,255,255,.14));-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--line);box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 20px rgba(255,255,255,.07),0 10px 30px rgba(0,10,25,.3)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;transition:transform .2s cubic-bezier(.3,2,.5,1)}
+button:active{transform:scale(.9)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{margin:0;font-size:30px;font-weight:700}
+.pill{border-radius:99px;padding:8px 16px;border:1px solid var(--line);background:var(--glass)}
+.pill[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:500}
+.row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.moment{flex:0 0 76px;height:108px;border-radius:38px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.moment canvas{width:66px;height:74px;border-radius:33px;display:block}
+.moment.seen{opacity:.6}
+article{position:relative;border-radius:34px;overflow:hidden;margin-bottom:18px;aspect-ratio:4/5;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,10,25,.4)}
+article>canvas{width:100%;height:100%;object-fit:cover;display:block;touch-action:manipulation}
+.who{position:absolute;top:12px;right:12px;left:12px;display:flex;justify-content:space-between;gap:8px}
+.who span{border-radius:99px;padding:6px 14px;font-size:13px}
+.foot{position:absolute;bottom:10px;right:10px;left:10px;border-radius:26px;padding:12px 16px}
+.foot p{margin:0 0 8px;overflow-wrap:anywhere;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.acts{display:flex;gap:8px}
+.acts .pill{padding:5px 14px;font-size:13px}
+.acts .on{background:var(--sun);color:#3a2300;font-weight:500}
+.burst{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;color:var(--sun);pointer-events:none;animation:burst .8s forwards}
+@keyframes burst{from{transform:scale(.3)}60%{opacity:1}to{transform:scale(1.4);opacity:0}}
+nav{position:fixed;z-index:3;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:7px;border-radius:99px;white-space:nowrap}
+nav button{padding:9px 18px;border-radius:99px}
+nav button[aria-current=true]{background:rgba(255,255,255,.28)}
+nav .add{background:var(--coral);color:#3b0b04;font-weight:700}
+dialog{border-radius:30px;padding:18px;color:var(--fg);width:min(420px,calc(100% - 32px));direction:rtl}
+dialog::backdrop{background:rgba(3,15,28,.6)}
+input,select{font:inherit;width:100%;min-width:0;border-radius:16px;border:1px solid var(--line);background:rgba(0,20,40,.45);color:var(--fg);padding:10px 14px;margin-bottom:10px}
+ul{list-style:none;padding:0;max-height:35vh;overflow:auto}
+li{margin-bottom:6px;overflow-wrap:anywhere}
+.panel{border-radius:30px;padding:20px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.grid canvas{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px}
+small{color:var(--dim)}
+.story{padding:0;overflow:hidden;position:relative}
+.story canvas{width:100%;aspect-ratio:4/5;display:block}
+.bar{height:4px;background:var(--fg);position:absolute;top:10px;right:20px;left:20px;transform-origin:right;animation:bar 5s linear forwards;border-radius:4px}
+@keyframes bar{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.sky i,.burst{animation:none}.burst{display:none}}
+
+[hidden]{display:none!important}
+dialog{max-height:85vh}
+textarea{font:inherit;width:100%;border-radius:16px;border:1px solid var(--line);background:rgba(0,20,40,.45);color:var(--fg);padding:10px 14px}
+article>img{width:100%;height:100%;object-fit:cover;display:block}
+.grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;cursor:pointer}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--glass);display:grid;place-items:center;flex:none;font-weight:700}
+.line{display:flex;gap:10px;align-items:center;width:100%;border-radius:22px;padding:10px;margin-bottom:8px;text-align:right}
+.msg{max-width:80%;width:fit-content;border-radius:20px;padding:8px 14px;margin-bottom:6px;background:var(--glass);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.mine{margin-inline-end:auto;background:var(--sea);color:#04302e}
+.wrap{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+nav button{padding:8px 11px;font-size:13px}
+.moment img{width:66px;height:74px;border-radius:33px;object-fit:cover}
+.story img{width:100%;max-height:70vh;object-fit:contain;display:block}
+#toast{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top,0px));left:16px;right:16px;margin:auto;max-width:420px;border-radius:20px;padding:10px 16px;text-align:center}
+</style>
+</head>
+<body>
+<div class="sky"><i></i><i></i><i></i></div>
+<div id="toast" class="glass" role="status" hidden></div>
+<main>
+<header><h1>لمحة</h1><button class="pill" id="calm" hidden>وضع الهدوء</button></header>
+<div id="view"></div>
+</main>
+<nav class="glass" id="nav" hidden>
+<button data-v="home">الرئيسية</button><button data-v="search">بحث</button><button class="add" data-v="add">＋</button><button data-v="inbox">الرسائل</button><button data-v="me">ملفي</button>
+</nav>
+<dialog id="dlg" class="glass"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ضع هنا بيانات مشروعك من Supabase > Project Settings > API
+const SUPABASE_URL = 'https://jceqpunnmctputmdgkzj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_De5_baZ0iok96y_dsjd3Dw_Kz6DDPZN'; // المفتاح العام anon فقط، لا تضع service_role أبدًا
+
+const $ = s => document.querySelector(s);
+function h(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...kids.filter(k => k !== null && k !== false && k !== undefined));
+  return e;
+}
+const btn = (text, onclick, cls = 'pill') => h('button', { type: 'button', className: cls, textContent: text, onclick });
+const view = $('#view'), dlg = $('#dlg');
+const CIRCLES = ['يوميات', 'سفر', 'طبخ', 'فن', 'رياضة'];
+let db, me, channel, token = 0, filter = 'الكل', onlyFollowing = false, calm = false, toastTimer;
+
+function toast(text) {
+  const t = $('#toast'); t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 4000);
+}
+// كل طلب يمر من هنا حتى تظهر الأخطاء للمستخدم
+async function q(promise) {
+  const { data, error } = await promise;
+  if (error) { toast('حدث خطأ: ' + error.message); throw error; }
+  return data;
+}
+const url = path => db.storage.from('media').getPublicUrl(path).data.publicUrl;
+const avatar = p => p.avatar ? h('img', { className: 'av', src: url(p.avatar), alt: '' })
+  : h('span', { className: 'av', textContent: (p.name || p.username)[0] });
+const person = (p, onclick, extra) => h('button', { type: 'button', className: 'line glass', onclick },
+  avatar(p), h('span', {}, h('b', { textContent: p.name || p.username }), h('br'), h('small', { textContent: extra || '@' + p.username })));
+
+function open(...kids) {
+  dlg.replaceChildren(...kids, h('div', { className: 'wrap' }, btn('إغلاق', () => dlg.close())));
+  if (!dlg.open) dlg.showModal();
+}
+
+async function upload(file, max = 1280) {
+  const img = await createImageBitmap(file).catch(() => null);
+  if (!img) { toast('تعذّرت قراءة الصورة، جرّب صورة أخرى.'); throw new Error('image'); }
+  const s = Math.min(1, max / Math.max(img.width, img.height));
+  const c = h('canvas', { width: Math.round(img.width * s), height: Math.round(img.height * s) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  const path = `${me.id}/${crypto.randomUUID()}.jpg`;
+  await q(db.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' }));
+  return path;
+}
+
+/* الحساب */
+function authScreen(signup = false) {
+  $('#nav').hidden = $('#calm').hidden = true;
+  const user = h('input', { placeholder: 'اسم المستخدم (حروف لاتينية وأرقام)', autocomplete: 'username', dir: 'ltr' });
+  const email = h('input', { type: 'email', placeholder: 'البريد الإلكتروني', required: true, dir: 'ltr' });
+  const pass = h('input', { type: 'password', placeholder: 'كلمة السر (8 أحرف على الأقل)', required: true, minLength: 8, dir: 'ltr' });
+  const form = h('form', { className: 'panel glass' },
+    h('h2', { textContent: signup ? 'حساب جديد' : 'تسجيل الدخول' }), signup && user, email, pass,
+    h('div', { className: 'wrap' },
+      h('button', { className: 'pill', textContent: signup ? 'أنشئ الحساب' : 'ادخل' }),
+      btn(signup ? 'لدي حساب' : 'أنشئ حسابًا', () => authScreen(!signup))));
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const cred = { email: email.value.trim(), password: pass.value };
+    if (!signup) { await q(db.auth.signInWithPassword(cred)); return; }
+    const username = user.value.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return toast('اسم المستخدم: من 3 إلى 20 حرفًا لاتينيًا أو رقمًا أو _');
+    const data = await q(db.auth.signUp({ ...cred, options: { data: { username } } }));
+    if (!data.session) toast('راجع بريدك لتأكيد الحساب ثم سجّل الدخول.');
+  };
+  view.replaceChildren(form);
+}
+
+/* المنشورات */
+async function postCard(p, liked) {
+  const like = btn('', async () => {
+    liked = !liked; paint();
+    try {
+      await q(liked ? db.from('likes').insert({ post_id: p.id }) : db.from('likes').delete().eq('post_id', p.id).eq('user_id', me.id));
+    } catch { liked = !liked; paint(); }
+  });
+  const paint = () => { like.textContent = liked ? '✦ أومضت' : '✧ ومضة'; like.classList.toggle('on', liked); };
+  paint();
+  return h('article', {},
+    h('img', { src: url(p.image), alt: p.caption, loading: 'lazy', ondblclick: () => { if (!liked) like.click(); } }),
+    h('div', { className: 'who' },
+      btn(p.profiles.name || p.profiles.username, () => profile(p.user_id), 'pill glass'),
+      btn('⋯', () => postMenu(p), 'pill glass')),
+    h('div', { className: 'foot glass' }, h('p', { textContent: p.caption }),
+      h('div', { className: 'acts' }, like, btn('التعليقات', () => comments(p)))));
+}
+function postMenu(p) {
+  const mine = p.user_id === me.id;
+  open(h('h3', { textContent: 'خيارات المنشور' }), h('div', { className: 'wrap' },
+    mine ? btn('حذف', async () => {
+      await q(db.from('posts').delete().eq('id', p.id));
+      await db.storage.from('media').remove([p.image]);
+      dlg.close(); go('home');
+    }) : btn('إبلاغ', async () => { await q(db.from('reports').insert({ post_id: p.id })); dlg.close(); toast('وصل البلاغ.'); })));
+}
+async function comments(p) {
+  const list = await q(db.from('comments').select('*, profiles(username)').eq('post_id', p.id).order('created_at').limit(200));
+  const input = h('input', { placeholder: 'أضف تعليقًا', maxLength: 300 });
+  const form = h('form', {}, input, h('button', { className: 'pill', textContent: 'أرسل' }));
+  form.onsubmit = async e => {
+    e.preventDefault(); const body = input.value.trim(); if (!body) return;
+    input.value = ''; await q(db.from('comments').insert({ post_id: p.id, body })); comments(p);
+  };
+  open(h('h3', { textContent: 'التعليقات' }),
+    ...list.map(c => h('p', {}, h('b', { textContent: c.profiles.username + ': ' }), c.body,
+      c.user_id === me.id && btn('حذف', async () => { await q(db.from('comments').delete().eq('id', c.id)); comments(p); }))),
+    form);
+}
+
+const pages = {
+  async home(t) {
+    const dayAgo = new Date(Date.now() - 864e5).toISOString();
+    let ids = null;
+    if (onlyFollowing) ids = (await q(db.from('follows').select('following').eq('follower', me.id))).map(f => f.following).concat(me.id);
+    let query = db.from('posts').select('*, profiles(username,name)').eq('is_moment', false).order('created_at', { ascending: false }).limit(30);
+    if (filter !== 'الكل') query = query.eq('circle', filter);
+    if (ids) query = query.in('user_id', ids);
+    const [posts, moments] = await Promise.all([q(query),
+      q(db.from('posts').select('*, profiles(username)').eq('is_moment', true).gt('created_at', dayAgo).order('created_at', { ascending: false }).limit(20))]);
+    const liked = new Set(posts.length ? (await q(db.from('likes').select('post_id').in('post_id', posts.map(p => p.id)))).map(l => l.post_id) : []);
+    const cards = await Promise.all(posts.map(p => postCard(p, liked.has(p.id))));
+    if (t !== token) return;
+    view.replaceChildren(
+      h('div', { className: 'row', hidden: calm }, ...moments.map(m => h('button', {
+        type: 'button', className: 'moment glass',
+        onclick: () => open(h('img', { src: url(m.image), alt: m.caption, style: 'width:100%;border-radius:20px' }), h('p', { textContent: m.caption }),
+          m.user_id === me.id ? btn('حذف', () => postMenu(m)) : btn('إبلاغ', () => postMenu(m))) },
+        h('img', { src: url(m.image), alt: '' }), h('span', { textContent: m.profiles.username })))),
+      h('div', { className: 'row' },
+        btn(onlyFollowing ? 'من أتابعهم ✓' : 'من أتابعهم', () => { onlyFollowing = !onlyFollowing; go('home'); }),
+        ...['الكل', ...CIRCLES].map(c => btn(c === filter ? c + ' •' : c, () => { filter = c; go('home'); }))),
+      ...(cards.length ? cards : [h('p', { className: 'panel glass', textContent: 'لا توجد منشورات بعد. اضغط ＋ لتنشر أول لمحة.' })]));
+  },
+
+  async search(t) {
+    const input = h('input', { type: 'search', placeholder: 'ابحث عن شخص أو منشور' });
+    const out = h('div');
+    let wait, n = 0;
+    input.oninput = () => {
+      clearTimeout(wait);
+      wait = setTimeout(async () => {
+        const mine = ++n;
+        const s = input.value.replace(/[^\p{L}\p{N}_ ]/gu, '').trim();
+        if (s.length < 2) return out.replaceChildren();
+        const [people, posts] = await Promise.all([
+          q(db.from('profiles').select('*').or(`username.ilike.%${s}%,name.ilike.%${s}%`).limit(15)),
+          q(db.from('posts').select('*, profiles(username,name)').eq('is_moment', false).ilike('caption', `%${s}%`).limit(12))]);
+        if (mine !== n) return;
+        out.replaceChildren(...people.map(p => person(p, () => profile(p.id))), grid(posts),
+          ...(!people.length && !posts.length ? [h('p', { textContent: 'لا نتائج.' })] : []));
+      }, 350);
+    };
+    view.replaceChildren(input, out);
+  },
+
+  async add() {
+    const file = h('input', { type: 'file', accept: 'image/*' });
+    const cap = h('textarea', { placeholder: 'اكتب وصفًا', maxLength: 300 });
+    const circle = h('select', {}, ...CIRCLES.map(c => h('option', { textContent: c })));
+    const moment = h('input', { type: 'checkbox', style: 'width:auto' });
+    const send = h('button', { className: 'pill', textContent: 'انشر' });
+    const form = h('form', { className: 'panel glass' }, h('h2', { textContent: 'لمحة جديدة' }), file, cap, circle,
+      h('label', {}, moment, ' لحظة تختفي من الصفحة بعد 24 ساعة'), h('div', { className: 'wrap' }, send));
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!file.files[0]) return toast('اختر صورة أولًا.');
+      send.disabled = true;
+      try {
+        const image = await upload(file.files[0]);
+        await q(db.from('posts').insert({ image, caption: cap.value.trim(), circle: circle.value, is_moment: moment.checked }));
+        filter = 'الكل'; go('home');
+      } finally { send.disabled = false; }
+    };
+    view.replaceChildren(form);
+  },
+
+  async inbox(t) {
+    const msgs = await q(db.from('messages').select('*, from:profiles!sender(*), to:profiles!recipient(*)').order('created_at', { ascending: false }).limit(300));
+    const seen = new Map();
+    for (const m of msgs) {
+      const other = m.sender === me.id ? m.to : m.from;
+      if (!seen.has(other.id)) seen.set(other.id, [other, m.body.slice(0, 40)]);
+    }
+    if (t !== token) return;
+    view.replaceChildren(h('h2', { textContent: 'الرسائل' }),
+      ...[...seen.values()].map(([p, last]) => person(p, () => chat(p), last)),
+      ...(seen.size ? [] : [h('p', { className: 'panel glass', textContent: 'لا رسائل بعد. ابحث عن شخص وافتح ملفه لتراسله.' })]));
+  },
+
+  me: () => profile(me.id),
+};
+
+const grid = posts => h('div', { className: 'grid' }, ...posts.map(p => h('img', {
+  src: url(p.image), alt: p.caption, onclick: async () => {
+    const liked = await q(db.from('likes').select('post_id').eq('post_id', p.id));
+    const full = { ...p, profiles: p.profiles || (await q(db.from('profiles').select('username,name').eq('id', p.user_id).single())) };
+    const card = await postCard(full, liked.length > 0);
+    token++; view.replaceChildren(btn('رجوع', () => profile(p.user_id)), card);
+  } })));
+
+async function profile(id) {
+  const t = ++token;
+  stopChat();
+  const [p, posts, follow, block] = await Promise.all([
+    q(db.from('profiles').select('*').eq('id', id).single()),
+    q(db.from('posts').select('*, profiles(username,name)').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(60)),
+    q(db.from('follows').select('following').eq('follower', me.id).eq('following', id)),
+    q(db.from('blocks').select('blocked').eq('blocker', me.id).eq('blocked', id))]);
+  if (t !== token) return;
+  const following = follow.length > 0, blocked = block.length > 0;
+  view.replaceChildren(h('div', { className: 'panel glass' },
+    h('div', { style: 'display:flex;justify-content:center' }, avatar(p)),
+    h('h2', { textContent: p.name || p.username }), h('small', { textContent: '@' + p.username }), h('p', { textContent: p.bio }),
+    h('div', { className: 'wrap', style: 'justify-content:center' }, ...(id === me.id
+      ? [btn('تعديل الملف', () => editProfile(p)), btn('خروج', () => db.auth.signOut())]
+      : [btn(following ? 'إلغاء المتابعة' : 'تابع', async () => {
+            await q(following ? db.from('follows').delete().eq('follower', me.id).eq('following', id) : db.from('follows').insert({ following: id }));
+            profile(id); }),
+         btn('راسل', () => chat(p)),
+         btn(blocked ? 'رفع الحظر' : 'حظر', async () => {
+            await q(blocked ? db.from('blocks').delete().eq('blocker', me.id).eq('blocked', id) : db.from('blocks').insert({ blocked: id }));
+            profile(id); })])),
+    grid(posts)));
+}
+function editProfile(p) {
+  const name = h('input', { value: p.name, maxLength: 40, placeholder: 'الاسم' });
+  const bio = h('textarea', { value: p.bio, maxLength: 160, placeholder: 'نبذة' });
+  const file = h('input', { type: 'file', accept: 'image/*' });
+  open(h('h3', { textContent: 'تعديل الملف' }), name, bio, h('small', { textContent: 'صورة الملف' }), file,
+    btn('حفظ', async () => {
+      const change = { name: name.value.trim(), bio: bio.value.trim() };
+      if (file.files[0]) change.avatar = await upload(file.files[0], 320);
+      await q(db.from('profiles').update(change).eq('id', me.id));
+      dlg.close(); profile(me.id);
+    }));
+}
+
+/* الرسائل الخاصة */
+function stopChat() { if (channel) { db.removeChannel(channel); channel = null; } }
+async function chat(other) {
+  const t = ++token;
+  stopChat();
+  const box = h('div'), shown = new Set();
+  const add = m => {
+    if (shown.has(m.id)) return; shown.add(m.id);
+    box.append(h('div', { className: 'msg' + (m.sender === me.id ? ' mine' : ''), textContent: m.body }));
+    scrollTo(0, document.body.scrollHeight);
+  };
+  const input = h('input', { placeholder: 'اكتب رسالة', maxLength: 1000 });
+  const form = h('form', {}, input, h('button', { className: 'pill', textContent: 'أرسل' }));
+  form.onsubmit = async e => {
+    e.preventDefault(); const body = input.value.trim(); if (!body) return;
+    input.value = '';
+    try { add(await q(db.from('messages').insert({ recipient: other.id, body }).select().single())); }
+    catch { input.value = body; }
+  };
+  view.replaceChildren(person(other, () => profile(other.id)), box, form);
+  channel = db.channel('chat-' + other.id).on('postgres_changes',
+    { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me.id}` },
+    ({ new: m }) => { if (m.sender === other.id && t === token) add(m); }).subscribe();
+  const old = await q(db.from('messages').select('*')
+    .or(`and(sender.eq.${me.id},recipient.eq.${other.id}),and(sender.eq.${other.id},recipient.eq.${me.id})`)
+    .order('created_at', { ascending: false }).limit(100));
+  if (t === token) old.reverse().forEach(add);
+}
+
+function go(name) {
+  const t = ++token;
+  stopChat();
+  document.querySelectorAll('nav [data-v]').forEach(b => b.setAttribute('aria-current', b.dataset.v === name));
+  scrollTo(0, 0);
+  pages[name](t);
+}
+
+document.querySelectorAll('nav [data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
+$('#calm').onclick = e => {
+  calm = !calm; e.target.textContent = calm ? 'وضع الهدوء ✓' : 'وضع الهدوء';
+  $('.sky').hidden = calm; go('home');
+};
+
+if (SUPABASE_URL.startsWith('PASTE') || !window.supabase) {
+  view.replaceChildren(h('p', { className: 'panel glass', textContent: window.supabase
+    ? 'بقيت خطوة: ضع رابط مشروع Supabase ومفتاحه في أعلى ملف app.js (انظر الدليل).'
+    : 'تعذّر تحميل المكتبة. تحقق من الاتصال بالإنترنت.' }));
+} else {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  db.auth.onAuthStateChange((event, session) => setTimeout(() => {
+    const user = session?.user;
+    if (!user) { me = null; token++; stopChat(); dlg.close(); return authScreen(); }
+    if (me?.id === user.id) return;
+    me = user; $('#nav').hidden = $('#calm').hidden = false; go('home');
+  }));
+}
+</script>
+</body>
+</html>
