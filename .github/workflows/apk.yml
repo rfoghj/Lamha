@@ -1,0 +1,22 @@
+name: Build APK
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          mkdir www && cp index.html www/
+          echo '{"name":"lamha","version":"1.0.0"}' > package.json
+          echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www"}' > capacitor.config.json
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          npx cap add android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lamha-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
