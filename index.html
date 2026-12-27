@@ -163,14 +163,20 @@ function authScreen(signup = false) {
 }
 
 /* المنشورات */
+const total = (p, k) => p[k]?.[0]?.count || 0;
 async function postCard(p, liked) {
+  let likes = total(p, 'likes');
+  const talk = btn('التعليقات ' + total(p, 'comments'), () => comments(p, talk));
   const like = btn('', async () => {
-    liked = !liked; paint();
+    if (like.disabled) return;
+    like.disabled = true;
+    liked = !liked; likes += liked ? 1 : -1; paint();
     try {
       await q(liked ? db.from('likes').insert({ post_id: p.id }) : db.from('likes').delete().eq('post_id', p.id).eq('user_id', me.id));
-    } catch { liked = !liked; paint(); }
+    } catch { liked = !liked; likes += liked ? 1 : -1; paint(); }
+    finally { like.disabled = false; }
   });
-  const paint = () => { like.textContent = liked ? '✦ أومضت' : '✧ ومضة'; like.classList.toggle('on', liked); };
+  const paint = () => { like.textContent = (liked ? '✦ أومضت ' : '✧ ومضة ') + likes; like.classList.toggle('on', liked); };
   paint();
   return h('article', {},
     h('img', { src: url(p.image), alt: p.caption, loading: 'lazy', ondblclick: () => { if (!liked) like.click(); } }),
@@ -178,7 +184,7 @@ async function postCard(p, liked) {
       btn(p.profiles.name || p.profiles.username, () => profile(p.user_id), 'pill glass'),
       btn('⋯', () => postMenu(p), 'pill glass')),
     h('div', { className: 'foot glass' }, h('p', { textContent: p.caption }),
-      h('div', { className: 'acts' }, like, btn('التعليقات', () => comments(p)))));
+      h('div', { className: 'acts' }, like, talk)));
 }
 function postMenu(p) {
   const mine = p.user_id === me.id;
@@ -189,17 +195,18 @@ function postMenu(p) {
       dlg.close(); go('home');
     }) : btn('إبلاغ', async () => { await q(db.from('reports').insert({ post_id: p.id })); dlg.close(); toast('وصل البلاغ.'); })));
 }
-async function comments(p) {
+async function comments(p, talk) {
   const list = await q(db.from('comments').select('*, profiles(username)').eq('post_id', p.id).order('created_at').limit(200));
+  if (talk) talk.textContent = 'التعليقات ' + list.length;
   const input = h('input', { placeholder: 'أضف تعليقًا', maxLength: 300 });
   const form = h('form', {}, input, h('button', { className: 'pill', textContent: 'أرسل' }));
   form.onsubmit = async e => {
     e.preventDefault(); const body = input.value.trim(); if (!body) return;
-    input.value = ''; await q(db.from('comments').insert({ post_id: p.id, body })); comments(p);
+    input.value = ''; await q(db.from('comments').insert({ post_id: p.id, body })); comments(p, talk);
   };
   open(h('h3', { textContent: 'التعليقات' }),
     ...list.map(c => h('p', {}, h('b', { textContent: c.profiles.username + ': ' }), c.body,
-      c.user_id === me.id && btn('حذف', async () => { await q(db.from('comments').delete().eq('id', c.id)); comments(p); }))),
+      c.user_id === me.id && btn('حذف', async () => { await q(db.from('comments').delete().eq('id', c.id)); comments(p, talk); }))),
     form);
 }
 
@@ -208,12 +215,12 @@ const pages = {
     const dayAgo = new Date(Date.now() - 864e5).toISOString();
     let ids = null;
     if (onlyFollowing) ids = (await q(db.from('follows').select('following').eq('follower', me.id))).map(f => f.following).concat(me.id);
-    let query = db.from('posts').select('*, profiles!posts_user_id_fkey(username,name)').eq('is_moment', false).order('created_at', { ascending: false }).limit(30);
+    let query = db.from('posts').select('*, profiles!posts_user_id_fkey(username,name), likes(count), comments(count)').eq('is_moment', false).order('created_at', { ascending: false }).limit(30);
     if (filter !== 'الكل') query = query.eq('circle', filter);
     if (ids) query = query.in('user_id', ids);
     const [posts, moments] = await Promise.all([q(query),
       q(db.from('posts').select('*, profiles!posts_user_id_fkey(username)').eq('is_moment', true).gt('created_at', dayAgo).order('created_at', { ascending: false }).limit(20))]);
-    const liked = new Set(posts.length ? (await q(db.from('likes').select('post_id').in('post_id', posts.map(p => p.id)))).map(l => l.post_id) : []);
+    const liked = new Set(posts.length ? (await q(db.from('likes').select('post_id').in('post_id', posts.map(p => p.id)).eq('user_id', me.id))).map(l => l.post_id) : []);
     const cards = await Promise.all(posts.map(p => postCard(p, liked.has(p.id))));
     if (t !== token) return;
     view.replaceChildren(
@@ -240,7 +247,7 @@ const pages = {
         if (s.length < 2) return out.replaceChildren();
         const [people, posts] = await Promise.all([
           q(db.from('profiles').select('*').or(`username.ilike.%${s}%,name.ilike.%${s}%`).limit(15)),
-          q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name)').eq('is_moment', false).ilike('caption', `%${s}%`).limit(12))]);
+          q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name), likes(count), comments(count)').eq('is_moment', false).ilike('caption', `%${s}%`).limit(12))]);
         if (mine !== n) return;
         out.replaceChildren(...people.map(p => person(p, () => profile(p.id))), grid(posts),
           ...(!people.length && !posts.length ? [h('p', { textContent: 'لا نتائج.' })] : []));
@@ -271,7 +278,7 @@ const pages = {
   },
 
   async inbox(t) {
-    const msgs = await q(db.from('messages').select('*, from:profiles!sender(*), to:profiles!recipient(*)').order('created_at', { ascending: false }).limit(300));
+    const msgs = await q(db.from('messages').select('*, from:profiles!sender(*), to:profiles!recipient(*)').order('created_at', { ascending: false }).limit(1000));
     const seen = new Map();
     for (const m of msgs) {
       const other = m.sender === me.id ? m.to : m.from;
@@ -288,7 +295,7 @@ const pages = {
 
 const grid = posts => h('div', { className: 'grid' }, ...posts.map(p => h('img', {
   src: url(p.image), alt: p.caption, onclick: async () => {
-    const liked = await q(db.from('likes').select('post_id').eq('post_id', p.id));
+    const liked = await q(db.from('likes').select('post_id').eq('post_id', p.id).eq('user_id', me.id));
     const full = { ...p, profiles: p.profiles || (await q(db.from('profiles').select('username,name').eq('id', p.user_id).single())) };
     const card = await postCard(full, liked.length > 0);
     token++; view.replaceChildren(btn('رجوع', () => profile(p.user_id)), card);
@@ -299,14 +306,22 @@ async function profile(id) {
   stopChat();
   const [p, posts, follow, block] = await Promise.all([
     q(db.from('profiles').select('*').eq('id', id).single()),
-    q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name)').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(60)),
+    q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name), likes(count), comments(count)').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(60)),
     q(db.from('follows').select('following').eq('follower', me.id).eq('following', id)),
     q(db.from('blocks').select('blocked').eq('blocker', me.id).eq('blocked', id))]);
   if (t !== token) return;
+  const count = async (table, column) => {
+    const { count: n, error } = await db.from(table).select('*', { count: 'exact', head: true }).eq(column, id);
+    return error ? '–' : n;
+  };
+  const [followers, followingCount, postCount] = await Promise.all([count('follows', 'following'), count('follows', 'follower'), count('posts', 'user_id')]);
+  if (t !== token) return;
+  const stat = (n, label) => h('span', {}, h('b', { textContent: n }), h('br'), h('small', { textContent: label }));
   const following = follow.length > 0, blocked = block.length > 0;
   view.replaceChildren(h('div', { className: 'panel glass' },
     h('div', { style: 'display:flex;justify-content:center' }, avatar(p)),
     h('h2', { textContent: p.name || p.username }), h('small', { textContent: '@' + p.username }), h('p', { textContent: p.bio }),
+    h('div', { style: 'display:flex;justify-content:space-around' }, stat(postCount, 'منشور ولحظة'), stat(followers, 'متابِع'), stat(followingCount, 'يتابع')),
     h('div', { className: 'wrap', style: 'justify-content:center' }, ...(id === me.id
       ? [btn('تعديل الملف', () => editProfile(p)), btn('خروج', () => db.auth.signOut())]
       : [btn(following ? 'إلغاء المتابعة' : 'تابع', async () => {
@@ -332,32 +347,63 @@ function editProfile(p) {
 }
 
 /* الرسائل الخاصة */
-function stopChat() { if (channel) { db.removeChannel(channel); channel = null; } }
+let resync = null;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && resync) resync(); });
+function stopChat() { resync = null; if (channel) { db.removeChannel(channel); channel = null; } }
 async function chat(other) {
   const t = ++token;
   stopChat();
-  const box = h('div'), shown = new Set();
+  const box = h('div'), shown = new Map();
+  const pair = `and(sender.eq.${me.id},recipient.eq.${other.id}),and(sender.eq.${other.id},recipient.eq.${me.id})`;
+  // الترتيب حسب رقم الرسالة، فلا تختلط القديمة بالجديدة
   const add = m => {
-    if (shown.has(m.id)) return; shown.add(m.id);
-    box.append(h('div', { className: 'msg' + (m.sender === me.id ? ' mine' : ''), textContent: m.body }));
-    scrollTo(0, document.body.scrollHeight);
+    if (shown.has(m.id)) return false;
+    const el = h('div', { className: 'msg' + (m.sender === me.id ? ' mine' : ''), textContent: m.body },
+      h('small', { textContent: '  ' + new Date(m.created_at).toLocaleString('ar-DZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) }));
+    const next = [...shown.keys()].filter(k => k > m.id).sort((x, y) => x - y)[0];
+    shown.set(m.id, el);
+    box.insertBefore(el, next ? shown.get(next) : null);
+    return true;
+  };
+  const bottom = () => scrollTo(0, document.body.scrollHeight);
+  const fetchPage = before => {
+    let query = db.from('messages').select('*').or(pair).order('id', { ascending: false }).limit(50);
+    if (before) query = query.lt('id', before);
+    return q(query);
+  };
+  const older = btn('رسائل أقدم', async () => {
+    const list = await fetchPage(Math.min(...shown.keys()));
+    list.forEach(add);
+    older.hidden = list.length < 50;
+  });
+  older.hidden = true;
+  const sync = async () => {
+    const list = await fetchPage();
+    if (t !== token) return;
+    const first = shown.size === 0;
+    const fresh = list.map(add).some(Boolean);
+    if (first) older.hidden = list.length < 50;
+    if (fresh) bottom();
   };
   const input = h('input', { placeholder: 'اكتب رسالة', maxLength: 1000 });
-  const form = h('form', {}, input, h('button', { className: 'pill', textContent: 'أرسل' }));
+  const send = h('button', { className: 'pill', textContent: 'أرسل' });
+  const form = h('form', {}, input, send);
   form.onsubmit = async e => {
-    e.preventDefault(); const body = input.value.trim(); if (!body) return;
-    input.value = '';
-    try { add(await q(db.from('messages').insert({ recipient: other.id, body }).select().single())); }
-    catch { input.value = body; }
+    e.preventDefault(); const body = input.value.trim(); if (!body || send.disabled) return;
+    send.disabled = true;
+    try {
+      add(await q(db.from('messages').insert({ recipient: other.id, body }).select().single()));
+      input.value = ''; bottom();
+    } catch { /* يبقى النص في الخانة لإعادة الإرسال */ }
+    finally { send.disabled = false; }
   };
-  view.replaceChildren(person(other, () => profile(other.id)), box, form);
-  channel = db.channel('chat-' + other.id).on('postgres_changes',
+  view.replaceChildren(person(other, () => profile(other.id)), older, box, form);
+  channel = db.channel(`chat-${other.id}-${Date.now()}`).on('postgres_changes',
     { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me.id}` },
-    ({ new: m }) => { if (m.sender === other.id && t === token) add(m); }).subscribe();
-  const old = await q(db.from('messages').select('*')
-    .or(`and(sender.eq.${me.id},recipient.eq.${other.id}),and(sender.eq.${other.id},recipient.eq.${me.id})`)
-    .order('created_at', { ascending: false }).limit(100));
-  if (t === token) old.reverse().forEach(add);
+    ({ new: m }) => { if (m.sender === other.id && t === token && add(m)) bottom(); })
+    .subscribe(status => { if (status === 'SUBSCRIBED' && t === token) sync(); });
+  resync = sync;
+  await sync();
 }
 
 function go(name) {
