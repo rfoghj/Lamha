@@ -208,11 +208,11 @@ const pages = {
     const dayAgo = new Date(Date.now() - 864e5).toISOString();
     let ids = null;
     if (onlyFollowing) ids = (await q(db.from('follows').select('following').eq('follower', me.id))).map(f => f.following).concat(me.id);
-    let query = db.from('posts').select('*, profiles(username,name)').eq('is_moment', false).order('created_at', { ascending: false }).limit(30);
+    let query = db.from('posts').select('*, profiles!posts_user_id_fkey(username,name)').eq('is_moment', false).order('created_at', { ascending: false }).limit(30);
     if (filter !== 'الكل') query = query.eq('circle', filter);
     if (ids) query = query.in('user_id', ids);
     const [posts, moments] = await Promise.all([q(query),
-      q(db.from('posts').select('*, profiles(username)').eq('is_moment', true).gt('created_at', dayAgo).order('created_at', { ascending: false }).limit(20))]);
+      q(db.from('posts').select('*, profiles!posts_user_id_fkey(username)').eq('is_moment', true).gt('created_at', dayAgo).order('created_at', { ascending: false }).limit(20))]);
     const liked = new Set(posts.length ? (await q(db.from('likes').select('post_id').in('post_id', posts.map(p => p.id)))).map(l => l.post_id) : []);
     const cards = await Promise.all(posts.map(p => postCard(p, liked.has(p.id))));
     if (t !== token) return;
@@ -240,7 +240,7 @@ const pages = {
         if (s.length < 2) return out.replaceChildren();
         const [people, posts] = await Promise.all([
           q(db.from('profiles').select('*').or(`username.ilike.%${s}%,name.ilike.%${s}%`).limit(15)),
-          q(db.from('posts').select('*, profiles(username,name)').eq('is_moment', false).ilike('caption', `%${s}%`).limit(12))]);
+          q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name)').eq('is_moment', false).ilike('caption', `%${s}%`).limit(12))]);
         if (mine !== n) return;
         out.replaceChildren(...people.map(p => person(p, () => profile(p.id))), grid(posts),
           ...(!people.length && !posts.length ? [h('p', { textContent: 'لا نتائج.' })] : []));
@@ -299,7 +299,7 @@ async function profile(id) {
   stopChat();
   const [p, posts, follow, block] = await Promise.all([
     q(db.from('profiles').select('*').eq('id', id).single()),
-    q(db.from('posts').select('*, profiles(username,name)').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(60)),
+    q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name)').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(60)),
     q(db.from('follows').select('following').eq('follower', me.id).eq('following', id)),
     q(db.from('blocks').select('blocked').eq('blocker', me.id).eq('blocked', id))]);
   if (t !== token) return;
