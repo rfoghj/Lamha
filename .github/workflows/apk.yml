@@ -10,10 +10,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
+          grep -q 'id="sheet"' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
           mkdir www && cp index.html www/
           echo '{"name":"lamha","version":"1.0.0"}' > package.json
           echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www","backgroundColor":"#07080d","android":{"adjustMarginsForEdgeToEdge":"force"}}' > capacitor.config.json
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @supabase/supabase-js@2.45.4
+          cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/
+          sed -i 's|https://cdn.jsdelivr.net/npm/@supabase[^"]*|supabase.js|' www/index.html
           npx cap add android
       - name: Dark bars
         run: |
