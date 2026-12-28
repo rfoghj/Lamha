@@ -12,9 +12,12 @@ jobs:
       - run: |
           mkdir www && cp index.html www/
           echo '{"name":"lamha","version":"1.0.0"}' > package.json
-          echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www"}' > capacitor.config.json
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www","backgroundColor":"#07080d","android":{"adjustMarginsForEdgeToEdge":"force"}}' > capacitor.config.json
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7
           npx cap add android
+      - name: Dark bars
+        run: |
+          sed -i '/name="AppTheme.NoActionBar"/a <item name="android:windowBackground">#07080D</item><item name="android:windowLightStatusBar">false</item>' android/app/src/main/res/values/styles.xml
       - name: Icon
         run: |
           R=android/app/src/main/res
