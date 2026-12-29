@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
-          grep -q 'uploadVideo' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
+          grep -q 'setupPush' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
           mkdir www && cp index.html www/
           echo '{"name":"lamha","version":"1.0.0"}' > package.json
           echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www","backgroundColor":"#07080d","android":{"adjustMarginsForEdgeToEdge":"force"}}' > capacitor.config.json
@@ -18,6 +18,14 @@ jobs:
           cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/
           sed -i 's|https://cdn.jsdelivr.net/npm/@supabase[^"]*|supabase.js|' www/index.html
           npx cap add android
+      - name: Push notifications
+        run: |
+          test -f google-services.json || { echo "::error::google-services.json is missing in the repository."; exit 1; }
+          grep -q 'com.lamha.app' google-services.json || { echo "::error::Firebase package name must be com.lamha.app"; exit 1; }
+          npm install @capacitor/push-notifications@7
+          cp google-services.json android/app/
+          sed -i 's|<head>|<head><script>window.HAS_PUSH=true</script>|' www/index.html
+          npx cap sync android
       - name: Dark bars
         run: |
           sed -i '/name="AppTheme.NoActionBar"/a <item name="android:windowBackground">#07080D</item><item name="android:windowLightStatusBar">false</item>' android/app/src/main/res/values/styles.xml
@@ -26,8 +34,8 @@ jobs:
           R=android/app/src/main/res
           mkdir -p $R/drawable-v24 $R/mipmap-anydpi-v26
           rm -f $R/drawable-v24/ic_launcher_foreground.xml
-          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFF" android:pathData="M54 32C57 46 62 51 76 54C62 57 57 62 54 76C51 62 46 57 32 54C46 51 51 46 54 32Z"/><path android:fillColor="#FFC65C" android:pathData="M66 37a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/></vector>' > $R/drawable/lamha_fg.xml
-          echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="315" android:startColor="#3FD0C9" android:centerColor="#4B6BFF" android:endColor="#FF7A66"/></shape>' > $R/drawable/lamha_bg.xml
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFF" android:pathData="M24 56C36 34 72 34 84 56C72 78 36 78 24 56Z"/><path android:fillColor="#1B1036" android:pathData="M40 56a14 14 0 1 0 28 0a14 14 0 1 0 -28 0"/><path android:fillColor="#FFFFFF" android:pathData="M54.5 51a4.5 4.5 0 1 0 9.0 0a4.5 4.5 0 1 0 -9.0 0"/><path android:fillColor="#FFFFFF" android:pathData="M76 22Q78 30 86 32Q78 34 76 42Q74 34 66 32Q74 30 76 22Z"/></vector>' > $R/drawable/lamha_fg.xml
+          echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="315" android:startColor="#6D3BF5" android:centerColor="#EC4899" android:endColor="#FFB020"/></shape>' > $R/drawable/lamha_bg.xml
           for n in ic_launcher ic_launcher_round; do
             echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/lamha_bg"/><foreground android:drawable="@drawable/lamha_fg"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
           done
