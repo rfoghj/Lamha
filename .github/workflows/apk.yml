@@ -10,10 +10,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
-          grep -q 'setupPush' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
+          grep -q 'edit_message' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
           mkdir www && cp index.html www/
           echo '{"name":"lamha","version":"1.0.0"}' > package.json
-          echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www","backgroundColor":"#07080d","android":{"adjustMarginsForEdgeToEdge":"force"}}' > capacitor.config.json
+          echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www","backgroundColor":"#07080d"}' > capacitor.config.json
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/local-notifications@7 @supabase/supabase-js@2.45.4
           cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/
           sed -i 's|https://cdn.jsdelivr.net/npm/@supabase[^"]*|supabase.js|' www/index.html
@@ -26,9 +26,13 @@ jobs:
           cp google-services.json android/app/
           sed -i 's|<head>|<head><script>window.HAS_PUSH=true</script>|' www/index.html
           npx cap sync android
-      - name: Dark bars
+      - name: Dark bars, keyboard, microphone
         run: |
-          sed -i '/name="AppTheme.NoActionBar"/a <item name="android:windowBackground">#07080D</item><item name="android:windowLightStatusBar">false</item>' android/app/src/main/res/values/styles.xml
+          sed -i '/name="AppTheme.NoActionBar"/a <item name="android:windowBackground">#07080D</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#07080D</item><item name="android:navigationBarColor">#07080D</item><item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>' android/app/src/main/res/values/styles.xml
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's|android:name=".MainActivity"|android:name=".MainActivity" android:windowSoftInputMode="adjustResize"|' $M
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>|' $M
+          grep -q adjustResize $M && grep -q RECORD_AUDIO $M
       - name: Icon
         run: |
           R=android/app/src/main/res
@@ -39,6 +43,17 @@ jobs:
           for n in ic_launcher ic_launcher_round; do
             echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/lamha_bg"/><foreground android:drawable="@drawable/lamha_fg"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
           done
+      - name: Signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          test -n "$SIGNING_KEY" || { echo "::error::Add the SIGNING_KEY secret first (Settings > Secrets and variables > Actions)."; exit 1; }
+          mkdir -p ~/.android
+          test -f lamha-key.enc || { echo "::error::lamha-key.enc is missing in the repository."; exit 1; }
+          export SIGNING_KEY="$(echo "$SIGNING_KEY" | tr -d ' \r\n')"
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:SIGNING_KEY -in lamha-key.enc -out ~/.android/debug.keystore || { echo "::error::SIGNING_KEY is wrong."; exit 1; }
+          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
