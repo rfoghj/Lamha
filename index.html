@@ -132,6 +132,47 @@ dialog #toast{position:fixed}
 .calm .stories,.calm .count-n{display:none}
 .calm *{animation:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+/* v5 */
+body{font-size:14px}
+.top{padding-inline:12px}.logo{font-size:24px}.ib{width:38px;height:38px}
+.post{margin:0 8px 12px;border-radius:22px}.ph{padding:8px 10px}.cap{padding:0 14px 12px}
+.pic img{max-height:68dvh;transition:opacity .35s}
+.tabbar{padding:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}.tabbar .ib{width:46px;height:40px}
+.av.xl{width:88px;height:88px;font-size:32px}.ring>.av{width:58px;height:58px}.story{flex-basis:64px}.story .new>.av{width:64px;height:64px}
+.switch{display:flex;margin:0 12px 10px;padding:4px;background:var(--card);border-radius:99px;border:1px solid var(--line)}
+.switch button{flex:1;padding:7px;border-radius:99px;color:var(--dim)}.switch button.on{background:var(--card2);color:var(--fg);font-weight:500}
+.ask{display:flex;gap:10px;align-items:center;margin:0 8px 12px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:22px;width:calc(100% - 16px);color:var(--dim);text-align:start}
+.post.text .cap{font-size:16px;padding:4px 14px 8px}
+.reply{margin-inline-start:40px}.linkbtn{color:var(--dim);font-size:12px;margin-inline-end:12px}
+.hero{position:relative;overflow:hidden;border-radius:0 0 30px 30px;background:linear-gradient(135deg,var(--a),var(--b))}
+.hero>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:relative;padding:44px 14px 14px;text-align:center;background:linear-gradient(rgba(7,8,13,.15),rgba(7,8,13,.82));text-shadow:0 1px 6px #000a}
+.hero .av{margin:0 auto 6px;border-color:#fff3}
+.hero .stats{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:12px 0 10px}
+.hero .stats small{color:#dde}.hero .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.2)}.hero .btn.main{background:linear-gradient(120deg,var(--a),var(--b))}
+.hero .camera{position:absolute;top:8px;left:10px;z-index:2;background:#0008}
+.group{margin:0 12px 14px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.group>*+*{border-top:1px solid var(--line)}
+.gtitle{margin:6px 22px;font-size:12px;color:var(--dim)}
+.set{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:start}
+.set .grow{flex:1;min-width:0}.set small{display:block}.set.danger{color:#ff7b86}
+.tog{width:42px;height:24px;border-radius:99px;background:var(--card2);border:1px solid var(--line);position:relative;flex:none;transition:background .25s}
+.tog::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:2px;right:2px;transition:transform .25s}
+.tog.on{background:var(--a)}.tog.on::after{transform:translateX(-18px)}
+.reels{position:fixed;inset:0;max-width:600px;margin:auto;overflow-y:auto;scroll-snap-type:y mandatory;background:#000;scrollbar-width:none;z-index:1}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.reel video{width:100%;height:100%;object-fit:contain}
+.reel .info{position:absolute;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:14px;left:74px;text-shadow:0 1px 6px #000;overflow-wrap:anywhere}
+.reel .info button{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.reel .side{position:absolute;left:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;align-items:center;text-shadow:0 1px 6px #000}
+.reel .side button{display:flex;flex-direction:column;align-items:center;font-size:12px}.reel .side svg{width:30px;height:30px;filter:drop-shadow(0 1px 4px #000)}
+.reel .side .liked{color:#ff4d6d}.reel .side .liked svg,.reel .side .saved svg{fill:currentColor}
+.reels-title{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:16px;z-index:2;font-weight:700;font-size:20px;text-shadow:0 1px 6px #000}
+.msgs.w1{background:linear-gradient(160deg,#131a3a,#2a1038)}.msgs.w2{background:linear-gradient(160deg,#062a2a,#07131f)}.msgs.w3{background:radial-gradient(#ffffff14 1px,transparent 1px) 0 0/18px 18px,#0b0d14}
+.msgs.big .msg{font-size:17px}
+.msg{touch-action:pan-y;transition:transform .2s}
+.banner-note{cursor:pointer}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 #splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;background:var(--bg);animation:away .4s .9s forwards}
 #splash img{width:100px;height:100px;border-radius:28px}
 @keyframes away{to{opacity:0;visibility:hidden}}
@@ -168,12 +209,15 @@ const ICON = {
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  reel: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
 };
 
 const $ = s => document.querySelector(s);
 const app = $('#app'), sheet = $('#sheet'), viewer = $('#viewer');
 const toastEl = document.querySelector('#toast');
+let feed = 'photo';
 let db, me, profileMe, token = 0, cleanup = [], filter = 'الكل', onlyFollowing = false, toastTimer;
 
 function h(tag, props = {}, ...kids) {
@@ -239,6 +283,34 @@ const confirmSheet = (title, label, action) => openSheet(title,
 
 /* الصور */
 const FILTERS = { 'أصلي': 'none', 'دافئ': 'sepia(.25) saturate(1.3)', 'بارد': 'hue-rotate(12deg) saturate(1.1) brightness(1.03)', 'حيوي': 'saturate(1.6) contrast(1.1)', 'أبيض وأسود': 'grayscale(1) contrast(1.1)' };
+async function uploadVideo(file) {
+  if (file.size > 30 * 1024 * 1024) { toast('الفيديو أكبر من 30 ميغا.'); throw new Error('size'); }
+  const type = ['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type) ? file.type : null;
+  if (!type) { toast('صيغة غير مدعومة، استعمل MP4.'); throw new Error('type'); }
+  const path = `${me.id}/${crypto.randomUUID()}.${type === 'video/webm' ? 'webm' : type === 'video/mp4' ? 'mp4' : 'mov'}`;
+  await q(db.storage.from('media').upload(path, file, { contentType: type }));
+  return path;
+}
+// صورة غلاف من أول الفيديو
+function poster(file) {
+  return new Promise((resolve, reject) => {
+    const v = h('video', { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(file) });
+    const fail = () => { toast('تعذّرت قراءة الفيديو.'); reject(new Error('video')); };
+    const timer = setTimeout(fail, 10000);
+    v.onloadeddata = () => (v.currentTime = Math.min(0.5, (v.duration || 1) / 2));
+    v.onseeked = () => {
+      clearTimeout(timer);
+      const c = h('canvas', { width: v.videoWidth || 720, height: v.videoHeight || 1280 });
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(v.src);
+      c.toBlob(b => (b ? resolve(b) : fail()), 'image/jpeg', 0.8);
+    };
+    v.onerror = () => { clearTimeout(timer); fail(); };
+    v.load();
+  });
+}
+const removeMedia = p => db.storage.from('media').remove([p.image, p.video].filter(Boolean));
+
 async function upload(file, max = 1440, filterCss = 'none') {
   const img = await createImageBitmap(file).catch(() => null);
   if (!img) { toast('تعذّرت قراءة الصورة، جرّب صورة أخرى.'); throw new Error('image'); }
@@ -279,7 +351,9 @@ function postCard(p, liked, saved) {
     try { await toggle('saves', saved); toast(saved ? 'تم الحفظ' : 'أزيل من المحفوظات'); } catch { saved = !saved; paint(); }
   };
   const talkB = h('button', { type: 'button', 'aria-label': 'التعليقات', onclick: () => showComments(p, n => (talkN.textContent = n)) }, icon('chat'), talkN);
-  const pic = h('div', { className: 'pic' }, h('img', { src: url(p.image), alt: p.caption, loading: 'lazy' }));
+  const pic = p.image ? h('div', { className: 'pic' }, p.kind === 'reel'
+    ? h('video', { src: url(p.video), poster: url(p.image), controls: true, playsInline: true, preload: 'none', style: 'width:100%;max-height:68dvh;display:block' })
+    : h('img', { src: url(p.image), alt: p.caption, loading: 'lazy' })) : h('div', { hidden: true });
   let last = 0;
   pic.onclick = () => {
     const now = Date.now();
@@ -292,29 +366,39 @@ function postCard(p, liked, saved) {
   paint();
   const who = h('button', { type: 'button', className: 'who', onclick: () => go('u/' + p.user_id) },
     h('b', { textContent: nameOf(p.profiles) }), h('br'), h('small', { textContent: `${p.circle} · ${ago(p.created_at)}` }));
-  return h('article', { className: 'post' },
+  return h('article', { className: 'post' + (p.kind === 'text' ? ' text' : '') },
     h('div', { className: 'ph' }, avatar(p.profiles, 'sm'), who, ib('more', 'خيارات', () => postMenu(p))),
+    p.kind === 'text' && h('div', { className: 'cap', textContent: p.caption }),
     pic,
     h('div', { className: 'pa' }, likeB, talkB, ib('send', 'إرسال', () => sharePost(p), ''), saveB),
     h('button', { type: 'button', className: 'pa count-n', onclick: () => showLikers(p) }, h('small', { textContent: 'من أعجبه؟' })),
-    p.caption && h('div', { className: 'cap', textContent: p.caption }));
+    p.kind !== 'text' && p.caption && h('div', { className: 'cap', textContent: p.caption }));
 }
 async function showLikers(p) {
   const list = await q(db.from('likes').select('profiles(*)').eq('post_id', p.id).limit(100));
   openSheet('الإعجابات', list.length ? list.map(x => userRow(x.profiles, () => { closeSheet(); go('u/' + x.profiles.id); })) : empty('لا إعجابات بعد.'));
 }
 async function showComments(p, onCount) {
-  const list = await q(db.from('comments').select('*, profiles(username,name,avatar)').eq('post_id', p.id).order('created_at').limit(200));
+  const list = await q(db.from('comments').select('*, profiles(username,name,avatar)').eq('post_id', p.id).order('created_at').limit(500));
   onCount(list.length);
+  let parent = null;
   const input = h('input', { type: 'text', placeholder: 'أضف تعليقًا…', maxLength: 300 });
+  const target = h('span'), bar = h('div', { className: 'replybar', hidden: true }, target, ib('close', 'إلغاء الرد', () => { parent = null; bar.hidden = true; }));
   const form = h('form', { className: 'composer' }, input, h('button', { className: 'ib send', 'aria-label': 'إرسال' }, icon('send')));
   form.onsubmit = async e => {
     e.preventDefault(); const body = input.value.trim(); if (!body) return;
-    input.value = ''; await q(db.from('comments').insert({ post_id: p.id, body })); showComments(p, onCount);
+    input.value = ''; await q(db.from('comments').insert({ post_id: p.id, body, parent_id: parent })); showComments(p, onCount);
   };
-  openSheet('التعليقات', list.length ? list.map(c => h('div', { className: 'comment' }, avatar(c.profiles, 'sm'),
-    h('div', {}, h('b', { textContent: nameOf(c.profiles) + ' ' }), h('small', { textContent: ago(c.created_at) }), h('div', { textContent: c.body })),
-    c.user_id === me.id && ib('close', 'حذف التعليق', async () => { await q(db.from('comments').delete().eq('id', c.id)); showComments(p, onCount); }))) : empty('كن أول من يعلّق.'), form);
+  const ids = new Set(list.map(c => c.id));
+  const kids = id => list.filter(c => c.parent_id === id);
+  function item(c, root) {
+    return h('div', { className: 'comment' + (root === c.id ? '' : ' reply') }, avatar(c.profiles, 'sm'),
+      h('div', {}, h('b', { textContent: nameOf(c.profiles) + ' ' }), h('small', { textContent: ago(c.created_at) }), h('div', { textContent: c.body }),
+        btn('رد', () => { parent = root; target.textContent = 'رد على ' + nameOf(c.profiles); bar.hidden = false; if (root !== c.id) input.value = '@' + c.profiles.username + ' '; input.focus(); }, 'linkbtn'),
+        c.user_id === me.id && btn('حذف', async () => { await q(db.from('comments').delete().eq('id', c.id)); showComments(p, onCount); }, 'linkbtn')));
+  }
+  const tree = list.filter(c => !c.parent_id || !ids.has(c.parent_id)).map(c => [item(c, c.id), ...kids(c.id).map(k => item(k, c.id))]).flat();
+  openSheet('التعليقات', tree.length ? tree : empty('ابدأ النقاش.'), bar, form);
 }
 async function sharePost(p) {
   const chats = await q(db.from('follows').select('profiles!follows_following_fkey(*)').eq('follower', me.id).limit(100));
@@ -337,12 +421,13 @@ function postMenu(p) {
   }
   openSheet('خيارات', btn('تعديل الوصف', () => {
     const t = h('textarea', { value: p.caption, maxLength: 300 });
+    t.maxLength = 2000;
     openSheet('تعديل الوصف', t, btn('حفظ', async () => {
       await q(db.from('posts').update({ caption: t.value.trim() }).eq('id', p.id)); closeSheet(); route();
     }, 'btn wide main'));
   }, 'btn wide'), btn('حذف المنشور', () => confirmSheet('حذف نهائي؟', 'احذف', async () => {
     await q(db.from('posts').delete().eq('id', p.id));
-    await db.storage.from('media').remove([p.image]);
+    await removeMedia(p);
     if (location.hash.startsWith('#p/')) back(); else route();
   }), 'btn wide danger'));
 }
@@ -384,13 +469,13 @@ viewer.onclose = () => { clearTimeout(storyTimer); viewer.replaceChildren(); };
 const pages = {
   async home(t) {
     const header = h('div', { className: 'top' }, h('div', { className: 'logo', textContent: 'لمحة' }),
-      ib('bell', 'الإشعارات', () => go('notes'), 'ib bg bell'), ib('gear', 'الإعدادات', () => go('settings'), 'ib bg'));
+      ib('search', 'بحث', () => go('search'), 'ib bg'), ib('bell', 'الإشعارات', () => go('notes'), 'ib bg bell'));
     app.replaceChildren(header, h('div', { className: 'skel' }), h('div', { className: 'skel' }));
     let ids = null;
     if (onlyFollowing) ids = (await q(db.from('follows').select('following').eq('follower', me.id))).map(f => f.following).concat(me.id);
     const page = before => {
-      let query = db.from('posts').select(POST).eq('is_moment', false).order('created_at', { ascending: false }).limit(12);
-      if (filter !== 'الكل') query = query.eq('circle', filter);
+      let query = db.from('posts').select(POST).eq('is_moment', false).eq('kind', feed).order('created_at', { ascending: false }).limit(12);
+      if (feed === 'photo' && filter !== 'الكل') query = query.eq('circle', filter);
       if (ids) query = query.in('user_id', ids);
       if (before) query = query.lt('created_at', before);
       return q(query);
@@ -409,6 +494,9 @@ const pages = {
     const chips = h('div', { className: 'chips' },
       btn('من أتابعهم', () => { onlyFollowing = !onlyFollowing; route(); }, 'chip' + (onlyFollowing ? ' on' : '')),
       ['الكل', ...CIRCLES].map(c => btn(c, () => { filter = c; route(); }, 'chip' + (c === filter ? ' on' : ''))));
+    const tabs = h('div', { className: 'switch' }, [['photo', 'الصور'], ['text', 'المجتمع']].map(([k, label]) => btn(label, () => { feed = k; route(); }, feed === k ? 'on' : '')));
+    const ask = h('button', { type: 'button', className: 'ask', onclick: () => go('add/text') }, avatar(profileMe, 'sm'), h('span', { textContent: 'ابدأ نقاشًا، اسأل أو شارك رأيك…' }));
+    if (feed === 'text') chips.hidden = true;
     const list = h('div', {}, posts.map(p => postCard(p, liked.has(p.id), saved.has(p.id))));
     let oldest = posts.at(-1)?.created_at;
     const more = btn('عرض المزيد', async () => {
@@ -418,8 +506,8 @@ const pages = {
       oldest = next.at(-1)?.created_at; more.disabled = false; more.hidden = next.length < 12;
     }, 'btn wide');
     more.hidden = posts.length < 12;
-    app.replaceChildren(header, strip, chips, list, h('div', { className: 'pad' }, more),
-      posts.length ? '' : empty('لا توجد منشورات بعد. اضغط + لتنشر أول لمحة.'));
+    app.replaceChildren(header, tabs, feed === 'photo' ? strip : ask, chips, list, h('div', { className: 'pad' }, more),
+      posts.length ? '' : empty(feed === 'text' ? 'لا نقاشات بعد. كن أول من يبدأ.' : 'لا توجد منشورات بعد. اضغط + لتنشر أول لمحة.'));
     badges();
   },
 
@@ -428,7 +516,7 @@ const pages = {
     const out = h('div');
     app.replaceChildren(h('div', { className: 'top' }, input), out);
     const [posts, people, follows] = await Promise.all([
-      q(db.from('posts').select('id,image,caption').eq('is_moment', false).order('created_at', { ascending: false }).limit(45)),
+      q(db.from('posts').select('id,image,caption').eq('is_moment', false).neq('kind', 'text').order('created_at', { ascending: false }).limit(45)),
       q(db.from('profiles').select('*').neq('id', me.id).limit(30)),
       q(db.from('follows').select('following').eq('follower', me.id))]);
     if (t !== token) return;
@@ -444,47 +532,111 @@ const pages = {
         if (s.length < 2) return explore();
         const [who, found] = await Promise.all([
           q(db.from('profiles').select('*').or(`username.ilike.%${s}%,name.ilike.%${s}%`).limit(20)),
-          q(db.from('posts').select('id,image,caption').eq('is_moment', false).ilike('caption', `%${s}%`).limit(30))]);
+          q(db.from('posts').select('id,image,caption,kind').eq('is_moment', false).ilike('caption', `%${s}%`).limit(30))]);
         if (mine === n && t === token) out.replaceChildren(...who.map(p => userRow(p, () => go('u/' + p.id))), grid(found), who.length || found.length ? '' : empty('لا نتائج.'));
       }, 350);
     };
   },
 
   async add(t, arg) {
-    let chosen = null, css = 'none', preview;
-    const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
-    const pick = h('button', { type: 'button', className: 'picker', onclick: () => file.click() }, icon('image'), h('span', { textContent: 'اختر صورة' }));
-    const stage = h('div', {}, pick);
-    const filters = h('div', { className: 'filters', hidden: true }, Object.entries(FILTERS).map(([label, value]) => btn(label, e => {
-      css = value; preview.style.filter = value;
+    let mode = ['moment', 'reel', 'text'].includes(arg) ? arg : 'photo', chosen = null, css = 'none', preview = null;
+    const file = h('input', { type: 'file', hidden: true });
+    const stage = h('div');
+    const filters = h('div', { className: 'filters' }, Object.entries(FILTERS).map(([label, value]) => btn(label, e => {
+      css = value; if (preview) preview.style.filter = value;
       for (const c of filters.children) c.classList.toggle('on', c === e.target);
     }, 'chip' + (value === 'none' ? ' on' : ''))));
-    file.onchange = () => {
-      if (!file.files[0]) return;
-      chosen = file.files[0];
-      if (preview) URL.revokeObjectURL(preview.src);
-      preview = h('img', { className: 'preview', src: URL.createObjectURL(chosen), alt: '', style: `filter:${css}`, onclick: () => file.click() });
-      stage.replaceChildren(preview); filters.hidden = false;
-    };
-    const cap = h('textarea', { placeholder: 'اكتب وصفًا…', maxLength: 300 });
+    const cap = h('textarea', { maxLength: 2000 });
     const circle = h('select', {}, CIRCLES.map(c => h('option', { textContent: c })));
-    let moment = arg === 'moment';
-    const kinds = h('div', { className: 'filters' }, ['منشور', 'لحظة (24 ساعة)'].map((label, n) => btn(label, e => {
-      moment = n === 1;
-      for (const c of kinds.children) c.classList.toggle('on', c === e.target);
-      circle.hidden = moment;
-    }, 'chip' + (n === Number(moment) ? ' on' : ''))));
-    circle.hidden = moment;
+    const kinds = h('div', { className: 'filters' }, [['photo', 'منشور'], ['moment', 'لحظة'], ['reel', 'لقطة فيديو'], ['text', 'نقاش']].map(([k, label]) => btn(label, () => { mode = k; chosen = null; file.value = ''; setup(); }, 'chip')));
+    function show() {
+      if (preview) URL.revokeObjectURL(preview.src);
+      preview = null;
+      if (!chosen) return stage.replaceChildren(h('button', { type: 'button', className: 'picker', onclick: () => file.click() }, icon(mode === 'reel' ? 'reel' : 'image'),
+        h('span', { textContent: mode === 'reel' ? 'اختر فيديو (حتى 30 ميغا)' : mode === 'text' ? 'أضف صورة (اختياري)' : 'اختر صورة' })));
+      preview = h(mode === 'reel' ? 'video' : 'img', { className: 'preview', src: URL.createObjectURL(chosen), onclick: () => file.click() });
+      if (mode === 'reel') Object.assign(preview, { muted: true, autoplay: true, loop: true, playsInline: true });
+      else preview.style.filter = css;
+      stage.replaceChildren(preview);
+    }
+    function setup() {
+      [...kinds.children].forEach((c, i) => c.classList.toggle('on', ['photo', 'moment', 'reel', 'text'][i] === mode));
+      file.accept = mode === 'reel' ? 'video/mp4,video/webm,video/quicktime' : 'image/*';
+      cap.placeholder = mode === 'text' ? 'ما الذي تريد مناقشته؟' : 'اكتب وصفًا…';
+      filters.hidden = mode === 'reel' || mode === 'text';
+      circle.hidden = mode !== 'photo';
+      show();
+    }
+    file.onchange = () => { if (file.files[0]) { chosen = file.files[0]; show(); } };
     const send = btn('نشر', async () => {
-      if (!chosen) return toast('اختر صورة أولًا.');
+      const caption = cap.value.trim();
+      if (mode === 'text' ? !caption : !chosen) return toast(mode === 'text' ? 'اكتب شيئًا أولًا.' : 'اختر ملفًا أولًا.');
       send.disabled = true; send.textContent = 'جارٍ النشر…';
       try {
-        const image = await upload(chosen, 1440, css);
-        await q(db.from('posts').insert({ image, caption: cap.value.trim(), circle: circle.value, is_moment: moment }));
-        filter = 'الكل'; go('home');
+        const row = { caption, kind: mode === 'moment' ? 'photo' : mode, is_moment: mode === 'moment', circle: circle.value, image: '', video: '' };
+        if (mode === 'reel') {
+          const cover = await poster(chosen);
+          row.video = await uploadVideo(chosen);
+          row.image = await upload(cover, 1080);
+        } else if (chosen) row.image = await upload(chosen, 1440, mode === 'text' ? 'none' : css);
+        await q(db.from('posts').insert(row));
+        filter = 'الكل';
+        if (mode === 'reel') go('reels'); else { feed = mode === 'text' ? 'text' : 'photo'; go('home'); }
       } catch { send.disabled = false; send.textContent = 'نشر'; }
     }, 'btn main wide');
     app.replaceChildren(topbar('جديد'), h('div', { className: 'pad stack' }, kinds, stage, file, filters, cap, circle, send));
+    setup();
+  },
+
+  async reels(t, start) {
+    const select = () => db.from('posts').select(POST).eq('kind', 'reel');
+    let list = await q(select().order('created_at', { ascending: false }).limit(20));
+    if (start && !list.some(p => String(p.id) === start)) list = (await q(select().eq('id', start))).concat(list);
+    else if (start) list.sort((a, b) => (String(b.id) === start) - (String(a.id) === start));
+    const [liked, saved] = await myMarks(list);
+    if (t !== token) return;
+    if (!list.length) return app.replaceChildren(topbar('لقطات'), empty('لا توجد لقطات بعد.'), h('div', { className: 'pad' }, btn('انشر أول لقطة', () => go('add/reel'), 'btn main wide')));
+    let muted = store('sound') !== '1';
+    const videos = [];
+    const box = h('div', { className: 'reels' }, list.map(p => {
+      const video = h('video', { src: url(p.video), poster: url(p.image), loop: true, muted, playsInline: true, preload: 'none' });
+      videos.push(video);
+      let on = liked.has(p.id), kept = saved.has(p.id), n = total(p, 'likes'), busy = false;
+      const num = h('span', { textContent: n }), talk = h('span', { textContent: total(p, 'comments') });
+      const like = h('button', { type: 'button', 'aria-label': 'إعجاب', className: on ? 'liked' : '' }, icon('heart'), num);
+      like.onclick = async () => {
+        if (busy) return; busy = true;
+        try {
+          await q(on ? db.from('likes').delete().eq('post_id', p.id).eq('user_id', me.id) : db.from('likes').insert({ post_id: p.id }));
+          on = !on; n += on ? 1 : -1; like.className = on ? 'liked' : ''; num.textContent = n;
+        } catch {}
+        busy = false;
+      };
+      const keep = h('button', { type: 'button', 'aria-label': 'حفظ', className: kept ? 'saved' : '' }, icon('save'));
+      keep.onclick = async () => {
+        await q(kept ? db.from('saves').delete().eq('post_id', p.id).eq('user_id', me.id) : db.from('saves').insert({ post_id: p.id }));
+        kept = !kept; keep.className = kept ? 'saved' : '';
+      };
+      video.onclick = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+      return h('section', { className: 'reel' }, video,
+        h('div', { className: 'side' }, like,
+          h('button', { type: 'button', 'aria-label': 'التعليقات', onclick: () => showComments(p, c => (talk.textContent = c)) }, icon('chat'), talk),
+          ib('send', 'إرسال', () => sharePost(p), ''), keep,
+          h('button', { type: 'button', textContent: muted ? '🔇' : '🔊', 'aria-label': 'الصوت', onclick: e => {
+            muted = !muted; store('sound', muted ? '' : '1'); videos.forEach(v => (v.muted = muted));
+            box.querySelectorAll('[aria-label="الصوت"]').forEach(b => (b.textContent = muted ? '🔇' : '🔊'));
+          } }),
+          ib('more', 'خيارات', () => postMenu(p), '')),
+        h('div', { className: 'info' }, h('button', { type: 'button', onclick: () => go('u/' + p.user_id) }, avatar(p.profiles, 'sm'), h('b', { textContent: nameOf(p.profiles) })),
+          h('div', { textContent: p.caption })));
+    }));
+    app.replaceChildren(h('div', { className: 'reels-title', textContent: 'لقطات' }), box);
+    const watch = new IntersectionObserver(entries => entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting && store('autoplay') !== '0') v.play().catch(() => {}); else v.pause();
+    }), { threshold: 0.6 });
+    videos.forEach(v => watch.observe(v));
+    cleanup.push(() => { watch.disconnect(); videos.forEach(v => v.pause()); });
   },
 
   async p(t, id) {
@@ -497,50 +649,84 @@ const pages = {
   me: t => pages.u(t, me.id),
   async u(t, id) {
     const own = id === me.id;
-    const [p, posts, follow, block, followers, following] = await Promise.all([
+    const [p, all, follow, block, followers, following] = await Promise.all([
       q(db.from('profiles').select('*').eq('id', id).single()),
-      q(db.from('posts').select('id,image,caption').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(90)),
+      q(db.from('posts').select('id,image,caption,kind,created_at').eq('user_id', id).eq('is_moment', false).order('created_at', { ascending: false }).limit(120)),
       q(db.from('follows').select('following').eq('follower', me.id).eq('following', id)),
       q(db.from('blocks').select('blocked').eq('blocker', me.id).eq('blocked', id)),
       countOf('follows', 'following', id), countOf('follows', 'follower', id)]);
     if (t !== token) return;
     const isFollowing = follow.length > 0, blocked = block.length > 0;
-    const people = async (title, column, key) => {
-      const list = await q(db.from('follows').select(`profiles!follows_${key}_fkey(*)`).eq(column, id).limit(200));
-      openSheet(title, list.length ? list.map(x => userRow(x.profiles, () => { closeSheet(); go('u/' + x.profiles.id); })) : empty('لا أحد بعد.'));
-    };
     const stat = (n, label, onclick) => h('button', { type: 'button', onclick }, h('b', { textContent: n }), h('small', { textContent: label }));
-    const content = h('div', {}, posts.length ? grid(posts) : empty('لا توجد منشورات بعد.'));
-    const tabs = h('div', { className: 'seg' }, ib('grid', 'المنشورات', () => show(0), 'on'), own && ib('save', 'المحفوظات', () => show(1), ''));
+    const content = h('div');
+    const kinds = [['grid', 'الصور', 'photo'], ['reel', 'اللقطات', 'reel'], ['chat', 'النقاشات', 'text']];
+    if (own) kinds.push(['save', 'المحفوظات', 'saved']);
+    const tabs = h('div', { className: 'seg' }, kinds.map(([name, label], n) => ib(name, label, () => show(n), '')));
     async function show(n) {
       [...tabs.children].forEach((b, i) => (b.className = i === n ? 'on' : ''));
-      if (n === 0) return content.replaceChildren(posts.length ? grid(posts) : empty('لا توجد منشورات بعد.'));
-      const saved = await q(db.from('saves').select('posts(id,image,caption)').eq('user_id', me.id).order('created_at', { ascending: false }).limit(90));
-      const list = saved.map(s => s.posts).filter(Boolean);
-      content.replaceChildren(list.length ? grid(list) : empty('لم تحفظ شيئًا بعد.'));
+      const kind = kinds[n][2];
+      let list = all.filter(x => x.kind === kind);
+      if (kind === 'saved') {
+        const saved = await q(db.from('saves').select('posts(id,image,caption,kind)').eq('user_id', me.id).order('created_at', { ascending: false }).limit(90));
+        list = saved.map(x => x.posts).filter(Boolean);
+      }
+      content.replaceChildren(!list.length ? empty('لا يوجد شيء هنا بعد.') : kind === 'text'
+        ? h('div', { style: 'padding-top:8px' }, list.map(x => h('button', { type: 'button', className: 'ask', onclick: () => go('p/' + x.id) }, h('span', { textContent: x.caption.slice(0, 120) }))))
+        : grid(list));
     }
+    const bannerFile = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
+      if (!bannerFile.files[0]) return;
+      toast('جارٍ رفع البانر…');
+      const banner = await upload(bannerFile.files[0], 1600);
+      await q(db.from('profiles').update({ banner }).eq('id', me.id));
+      if (p.banner) await db.storage.from('media').remove([p.banner]);
+      profileMe.banner = banner; route();
+    } });
     app.replaceChildren(
       topbar('@' + p.username, own ? ib('gear', 'الإعدادات', () => go('settings')) : ib('more', 'خيارات', () => openSheet('خيارات',
         btn(blocked ? 'رفع الحظر' : 'حظر هذا الشخص', async () => {
           await q(blocked ? db.from('blocks').delete().eq('blocker', me.id).eq('blocked', id) : db.from('blocks').insert({ blocked: id }));
           closeSheet(); route();
         }, 'btn wide danger')))),
-      h('div', { className: 'cover' }),
-      h('div', { className: 'prof' }, avatar(p, 'xl'), h('h2', { textContent: nameOf(p) }), h('div', { textContent: p.bio }),
-        h('div', { className: 'stats' }, stat(posts.length, 'منشور'),
-          stat(followers, 'متابِع', () => people('المتابِعون', 'following', 'follower')),
-          stat(following, 'يتابع', () => people('يتابع', 'follower', 'following'))),
-        h('div', { className: 'acts' }, own
-          ? [btn('تعديل الملف', () => editProfile(p)), btn('مشاركة الملف', async () => {
-              const link = SITE + '#u/' + id;
-              try { if (navigator.share) await navigator.share({ url: link }); else { await navigator.clipboard.writeText(link); toast('نُسخ الرابط'); } } catch {}
-            })]
-          : [btn(isFollowing ? 'إلغاء المتابعة' : 'متابعة', async e => {
-              e.target.disabled = true;
-              await q(isFollowing ? db.from('follows').delete().eq('follower', me.id).eq('following', id) : db.from('follows').insert({ following: id }));
-              route();
-            }, isFollowing ? 'btn' : 'btn main'), btn('مراسلة', () => go('chat/' + id))])),
+      h('div', { className: 'hero' }, p.banner && h('img', { className: 'bg', src: url(p.banner), alt: '' }),
+        own && ib('image', 'تغيير البانر', () => bannerFile.click(), 'ib camera'), bannerFile,
+        h('div', { className: 'shade' }, avatar(p, 'xl'), h('h2', { textContent: nameOf(p) }), h('div', { textContent: p.bio }),
+          h('div', { className: 'stats' }, stat(all.length, 'منشور', () => content.scrollIntoView({ behavior: 'smooth' })),
+            stat(followers, 'متابِع', () => go(`people/${id}/followers`)),
+            stat(following, 'يتابع', () => go(`people/${id}/following`))),
+          h('div', { className: 'acts' }, own
+            ? [btn('تعديل الملف', () => editProfile(p)), btn('مشاركة الملف', () => shareLink('u/' + id))]
+            : [btn(isFollowing ? 'إلغاء المتابعة' : 'متابعة', async e => {
+                e.target.disabled = true;
+                await q(isFollowing ? db.from('follows').delete().eq('follower', me.id).eq('following', id) : db.from('follows').insert({ following: id }));
+                route();
+              }, isFollowing ? 'btn' : 'btn main'), btn('مراسلة', () => go('chat/' + id))]))),
       tabs, content);
+    show(0);
+  },
+
+  async people(t, id, which = 'followers') {
+    const [column, key] = which === 'following' ? ['follower', 'following'] : ['following', 'follower'];
+    const [rows, mine] = await Promise.all([
+      q(db.from('follows').select(`profiles!follows_${key}_fkey(*)`).eq(column, id).limit(500)),
+      q(db.from('follows').select('following').eq('follower', me.id))]);
+    if (t !== token) return;
+    const known = new Set(mine.map(x => x.following));
+    const tabs = h('div', { className: 'switch' }, [['followers', 'المتابِعون'], ['following', 'يتابع']].map(([k, label]) => btn(label, () => { history.replaceState(null, '', `#people/${id}/${k}`); route(); }, which === k ? 'on' : '')));
+    const items = rows.map(({ profiles: p }) => {
+      let on = known.has(p.id);
+      const follow = p.id !== me.id && btn(on ? 'متابَع' : 'متابعة', async () => {
+        follow.disabled = true;
+        try {
+          await q(on ? db.from('follows').delete().eq('follower', me.id).eq('following', p.id) : db.from('follows').insert({ following: p.id }));
+          on = !on; follow.textContent = on ? 'متابَع' : 'متابعة'; follow.className = on ? 'btn' : 'btn main';
+        } catch {}
+        follow.disabled = false;
+      }, on ? 'btn' : 'btn main');
+      return h('div', { className: 'row' }, h('button', { type: 'button', style: 'display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-align:start', onclick: () => go('u/' + p.id) },
+        avatar(p), h('span', { className: 'grow' }, h('b', { textContent: nameOf(p) }), h('small', { textContent: '@' + p.username }))), follow);
+    });
+    app.replaceChildren(topbar(which === 'following' ? 'يتابع' : 'المتابِعون'), tabs, ...items, items.length ? '' : empty('لا أحد بعد.'));
   },
 
   async inbox(t) {
@@ -570,6 +756,9 @@ const pages = {
     const other = await q(db.from('profiles').select('*').eq('id', id).single());
     if (t !== token) return;
     const box = h('div', { className: 'msgs' }), items = new Map();
+    const key = name => `chat.${id}.${name}`;
+    const look = () => { box.className = 'msgs ' + (store('wall') || '') + (store('bigtext') === '1' ? ' big' : ''); };
+    look();
     const pair = `and(sender.eq.${me.id},recipient.eq.${id}),and(sender.eq.${id},recipient.eq.${me.id})`;
     let replyTo = null, marking = false;
     const replyText = h('span'), replyBar = h('div', { className: 'replybar', hidden: true }, replyText, ib('close', 'إلغاء الرد', () => setReply(null)));
@@ -589,12 +778,18 @@ const pages = {
       const quoted = m.reply_to && items.get(m.reply_to);
       const img = m.image && h('img', { src: url(m.image), alt: 'صورة' });
       if (img) img.onload = () => { if (nearEnd() || box.scrollTop === 0) bottom(); };
-      return h('div', { className: 'msg' + (m.sender === me.id ? ' mine' : ''), tabIndex: 0, onclick: () => menu(m) },
+      const node = h('div', { className: 'msg' + (m.sender === me.id ? ' mine' : ''), tabIndex: 0, onclick: () => menu(m) },
         quoted && h('span', { className: 'quote', textContent: quoted.body }),
         img,
         m.post_id && h('button', { type: 'button', className: 'btn', textContent: 'فتح المنشور', onclick: e => { e.stopPropagation(); go('p/' + m.post_id); } }),
         (!m.image || m.body !== '📷 صورة') && h('div', { textContent: m.body }),
         h('span', { className: 'meta', textContent: new Date(m.created_at).toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' }) + (m.sender === me.id ? (m.read_at ? ' ✓✓ قُرئت' : ' ✓') : '') }));
+      // اسحب الرسالة جانبًا للرد عليها
+      let x = null, dx = 0;
+      node.ontouchstart = e => { x = e.touches[0].clientX; dx = 0; };
+      node.ontouchmove = e => { if (x === null) return; dx = Math.max(-70, Math.min(70, e.touches[0].clientX - x)); node.style.transform = `translateX(${dx}px)`; };
+      node.ontouchend = node.ontouchcancel = () => { node.style.transform = ''; if (Math.abs(dx) > 50) setReply(m); x = null; };
+      return node;
     }
     const older = btn('رسائل أقدم', async () => {
       const list = await fetchPage(Math.min(...items.keys()));
@@ -603,7 +798,8 @@ const pages = {
     function draw() {
       let day = '';
       const nodes = [older];
-      for (const m of [...items.values()].sort((a, b) => a.id - b.id)) {
+      const cleared = Number(store(key('cleared')) || 0);
+      for (const m of [...items.values()].filter(m => m.id > cleared).sort((a, b) => a.id - b.id)) {
         const d = new Date(m.created_at).toLocaleDateString('ar-DZ', { weekday: 'long', day: 'numeric', month: 'long' });
         if (d !== day) nodes.push(h('span', { className: 'day', textContent: (day = d) }));
         nodes.push(bubble(m));
@@ -653,9 +849,20 @@ const pages = {
       try { await send({ body }); input.value = ''; } catch {}
       sendB.disabled = false; input.focus();
     };
+    function chatSettings() {
+      const muted = store(key('mute')) === '1', big = store('bigtext') === '1';
+      openSheet('إعدادات المحادثة',
+        h('small', { textContent: 'خلفية المحادثات' }),
+        h('div', { className: 'filters', style: 'margin:6px 0' }, [['', 'سادة'], ['w1', 'ليلي'], ['w2', 'بحري'], ['w3', 'منقّط']].map(([v, label]) => btn(label, () => { store('wall', v); look(); closeSheet(); }, 'chip' + ((store('wall') || '') === v ? ' on' : '')))),
+        btn(big ? 'خط عادي' : 'خط أكبر', () => { store('bigtext', big ? '0' : '1'); look(); closeSheet(); }, 'btn wide'),
+        btn(muted ? 'إلغاء كتم الإشعارات' : 'كتم الإشعارات', () => { store(key('mute'), muted ? '0' : '1'); closeSheet(); toast(muted ? 'أُلغي الكتم' : 'كُتمت المحادثة'); }, 'btn wide'),
+        btn('زيارة الملف', () => go('u/' + id), 'btn wide'),
+        btn('مسح المحادثة من جهازي', () => confirmSheet('تختفي الرسائل من هذا الجهاز فقط', 'امسح', () => { store(key('cleared'), Math.max(0, ...items.keys())); draw(); }), 'btn wide danger'),
+        btn('حظر', () => confirmSheet('حظر هذا الشخص؟', 'احظر', async () => { await q(db.from('blocks').insert({ blocked: id })); go('inbox'); }), 'btn wide danger'));
+    }
     const head = h('button', { type: 'button', style: 'flex:1;display:flex;gap:10px;align-items:center;text-align:start;min-width:0', onclick: () => go('u/' + id) },
       avatar(other, 'sm'), h('span', {}, h('b', { textContent: nameOf(other) }), h('br'), h('small', { textContent: '@' + other.username })));
-    app.replaceChildren(h('div', { className: 'chat' }, h('div', { className: 'top' }, ib('back', 'رجوع', back), head), box, replyBar, form));
+    app.replaceChildren(h('div', { className: 'chat' }, h('div', { className: 'top' }, ib('back', 'رجوع', back), head, ib('more', 'إعدادات المحادثة', chatSettings)), box, replyBar, form));
     const channel = db.channel(`chat-${id}-${Date.now()}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me.id}` }, () => sync()).subscribe();
     const timer = setInterval(sync, 5000);
     cleanup.push(() => { clearInterval(timer); db.removeChannel(channel); });
@@ -675,37 +882,64 @@ const pages = {
   },
 
   async settings(t) {
-    const blocked = await q(db.from('blocks').select('blocked').eq('blocker', me.id));
+    const [blocked, fresh] = await Promise.all([q(db.from('blocks').select('blocked').eq('blocker', me.id)), q(db.from('profiles').select('*').eq('id', me.id).single())]);
     if (t !== token) return;
-    const calm = document.body.classList.contains('calm');
-    const pass = h('input', { type: 'password', placeholder: 'كلمة سر جديدة (8 أحرف على الأقل)', minLength: 8, dir: 'ltr', autocomplete: 'new-password' });
+    profileMe = fresh;
+    const item = (label, sub, onclick, extra, cls = '') => h('button', { type: 'button', className: 'set ' + cls, onclick },
+      h('span', { className: 'grow' }, label, sub && h('small', { textContent: sub })), extra || h('small', { textContent: '‹' }));
+    const toggle = (label, sub, on, change) => {
+      const knob = h('span', { className: 'tog' + (on ? ' on' : '') });
+      return item(label, sub, async () => { if (await change(!on) === false) return; on = !on; knob.classList.toggle('on', on); theme(); }, knob);
+    };
+    const flag = (label, sub, key, initial) => toggle(label, sub, (store(key) ?? initial) === '1', on => { store(key, on ? '1' : '0'); });
+    const group = (title, ...items) => [h('div', { className: 'gtitle', textContent: title }), h('div', { className: 'group' }, items)];
     const current = store('theme') || 'بنفسجي';
-    app.replaceChildren(topbar('الإعدادات'), h('div', { className: 'pad stack' },
-      h('h3', { textContent: 'اللون' }),
-      h('div', { className: 'dots' }, Object.entries(THEMES).map(([name, [a, b]]) => h('button', { type: 'button', 'aria-label': name, className: name === current ? 'on' : '', style: `background:linear-gradient(135deg,${a},${b})`, onclick: () => { store('theme', name); theme(); route(); } }))),
-      btn(calm ? 'وضع الهدوء: مفعّل' : 'وضع الهدوء: متوقف', () => { store('calm', calm ? '' : '1'); theme(); route(); }),
-      h('small', { textContent: 'يخفي اللحظات والأعداد على المنشورات والحركات.' }),
-      btn(`المحظورون (${blocked.length})`, async () => {
-        const list = blocked.length ? await q(db.from('profiles').select('*').in('id', blocked.map(b => b.blocked))) : [];
-        openSheet('المحظورون', list.length ? list.map(p => userRow(p, () => { closeSheet(); go('u/' + p.id); })) : empty('لا أحد.'));
-      }),
-      h('h3', { textContent: 'الحساب' }), pass,
-      btn('تغيير كلمة السر', async () => {
+    const password = () => {
+      const pass = h('input', { type: 'password', placeholder: 'كلمة سر جديدة (8 أحرف على الأقل)', dir: 'ltr', autocomplete: 'new-password' });
+      openSheet('كلمة السر', pass, btn('حفظ', async () => {
         if (pass.value.length < 8) return toast('8 أحرف على الأقل.');
-        await q(db.auth.updateUser({ password: pass.value })); pass.value = ''; toast('تغيّرت كلمة السر');
-      }),
-      btn('تسجيل الخروج', () => db.auth.signOut()),
-      btn('حذف الحساب', () => confirmSheet('سيُحذف حسابك وصورك ورسائلك نهائيًا', 'احذف حسابي', async () => {
-        const files = await q(db.storage.from('media').list(me.id, { limit: 1000 }));
-        if (files.length) await q(db.storage.from('media').remove(files.map(f => `${me.id}/${f.name}`)));
-        await q(db.rpc('delete_account'));
-        await db.auth.signOut({ scope: 'local' });
-      }), 'btn danger')));
+        await q(db.auth.updateUser({ password: pass.value })); closeSheet(); toast('تغيّرت كلمة السر');
+      }, 'btn main wide'));
+    };
+    app.replaceChildren(topbar('الإعدادات'),
+      userRow(fresh, () => editProfile(fresh), 'تعديل الاسم والنبذة والصورة'),
+      ...group('الحساب', item('كلمة السر', null, password), item('المحفوظات واللقطات', 'في ملفك الشخصي', () => go('me')), item('مشاركة ملفي', null, () => shareLink('u/' + me.id))),
+      ...group('الخصوصية',
+        toggle('الرسائل ممن أتابعهم فقط', 'لا يستطيع غيرهم مراسلتك', fresh.dm_following_only, async on => { await q(db.from('profiles').update({ dm_following_only: on }).eq('id', me.id)); }),
+        item('المحظورون', String(blocked.length), async () => {
+          const list = blocked.length ? await q(db.from('profiles').select('*').in('id', blocked.map(b => b.blocked))) : [];
+          openSheet('المحظورون', list.length ? list.map(p => userRow(p, () => go('u/' + p.id))) : empty('لا أحد.'));
+        })),
+      ...group('الإشعارات',
+        toggle('إشعارات الهاتف', 'والتطبيق مفتوح أو في الخلفية', store('push') === '1', async on => {
+          if (on && !(await askNotify())) { toast('لم يُسمح بالإشعارات من إعدادات الهاتف.'); return false; }
+          store('push', on ? '1' : '0');
+        }),
+        flag('تنبيه الرسائل', null, 'nmsg', '1'), flag('تنبيه التفاعل', 'الإعجابات والتعليقات والمتابعات', 'nsocial', '1')),
+      ...group('المظهر والتشغيل',
+        h('div', { className: 'set' }, h('span', { className: 'grow', textContent: 'اللون' }),
+          h('div', { className: 'dots' }, Object.entries(THEMES).map(([name, [a, b]]) => h('button', { type: 'button', 'aria-label': name, className: name === current ? 'on' : '', style: `background:linear-gradient(135deg,${a},${b});width:28px;height:28px`, onclick: () => { store('theme', name); theme(); route(); } })))),
+        flag('تشغيل اللقطات تلقائيًا', null, 'autoplay', '1'),
+        flag('وضع الهدوء', 'يخفي اللحظات والأعداد والحركات', 'calm', '0')),
+      ...group('الجلسة',
+        item('تسجيل الخروج', null, () => db.auth.signOut()),
+        item('حذف الحساب', 'نهائي', () => confirmSheet('سيُحذف حسابك وصورك ورسائلك نهائيًا', 'احذف حسابي', async () => {
+          const files = await q(db.storage.from('media').list(me.id, { limit: 1000 }));
+          if (files.length) await q(db.storage.from('media').remove(files.map(f => `${me.id}/${f.name}`)));
+          await q(db.rpc('delete_account'));
+          await db.auth.signOut({ scope: 'local' });
+        }), null, 'danger')),
+      h('p', { className: 'empty', textContent: 'لمحة 3.0' }));
   },
 };
 
-const grid = posts => h('div', { className: 'grid' }, posts.map(p => h('button', { type: 'button', 'aria-label': p.caption || 'منشور', onclick: () => go('p/' + p.id) },
-  h('img', { src: url(p.image), alt: '', loading: 'lazy' }))));
+const grid = posts => h('div', { className: 'grid' }, posts.map(p => h('button', { type: 'button', 'aria-label': p.caption || 'منشور', onclick: () => go((p.kind === 'reel' ? 'reels/' : 'p/') + p.id) },
+  p.image ? h('img', { src: url(p.image), alt: '', loading: 'lazy' }) : h('small', { textContent: p.caption.slice(0, 60) }))));
+async function shareLink(path) {
+  const link = SITE + '#' + path;
+  try { if (navigator.share) await navigator.share({ url: link }); else { await navigator.clipboard.writeText(link); toast('نُسخ الرابط'); } }
+  catch (e) { if (e.name !== 'AbortError') openSheet('انسخ الرابط', h('input', { value: link, readOnly: true, dir: 'ltr' })); }
+}
 
 function editProfile(p) {
   const name = h('input', { value: p.name, maxLength: 40, placeholder: 'الاسم' });
@@ -725,34 +959,72 @@ function editProfile(p) {
 
 /* الإشعارات */
 async function fetchNotes() {
-  const [likes, comments, follows, blocks] = await Promise.all([
+  const [likes, comments, follows, blocks, mineC] = await Promise.all([
     q(db.from('likes').select('created_at, post_id, user_id, profiles(username,name,avatar), posts!inner(user_id,image)').eq('posts.user_id', me.id).neq('user_id', me.id).not('created_at', 'is', null).order('created_at', { ascending: false }).limit(30)),
     q(db.from('comments').select('created_at, post_id, user_id, body, profiles(username,name,avatar), posts!inner(user_id,image)').eq('posts.user_id', me.id).neq('user_id', me.id).order('created_at', { ascending: false }).limit(30)),
     q(db.from('follows').select('created_at, follower, profiles!follows_follower_fkey(username,name,avatar)').eq('following', me.id).not('created_at', 'is', null).order('created_at', { ascending: false }).limit(30)),
-    q(db.from('blocks').select('blocked').eq('blocker', me.id))]);
+    q(db.from('blocks').select('blocked').eq('blocker', me.id)),
+    q(db.from('comments').select('id').eq('user_id', me.id).order('created_at', { ascending: false }).limit(100))]);
+  const replies = mineC.length ? await q(db.from('comments').select('created_at, post_id, user_id, body, profiles(username,name,avatar)').in('parent_id', mineC.map(c => c.id)).neq('user_id', me.id).order('created_at', { ascending: false }).limit(30)) : [];
+  const replied = new Set(replies.map(r => r.created_at + r.user_id));
   const hidden = new Set(blocks.map(b => b.blocked));
   return [
     ...likes.map(x => ({ ...x, from: x.user_id, text: 'أعجبه منشورك' })),
-    ...comments.map(x => ({ ...x, from: x.user_id, text: 'علّق: ' + x.body.slice(0, 50) })),
+    ...replies.map(x => ({ ...x, from: x.user_id, text: 'ردّ عليك: ' + x.body.slice(0, 50) })),
+    ...comments.filter(x => !replied.has(x.created_at + x.user_id)).map(x => ({ ...x, from: x.user_id, text: 'علّق: ' + x.body.slice(0, 50) })),
     ...follows.map(x => ({ ...x, from: x.follower, text: 'بدأ بمتابعتك' })),
   ].filter(x => !hidden.has(x.from)).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 const isNew = x => Date.parse(x.created_at) > Date.parse(store('notes.' + me.id) || 0);
 const badge = (el, n) => { if (!el) return; if (n) el.setAttribute('data-badge', n > 9 ? '9+' : n); else el.removeAttribute('data-badge'); };
 async function badges() {
-  if (!me || document.hidden) return;
+  if (!me) return;
   try {
     const [notes, unread] = await Promise.all([fetchNotes(),
       db.from('messages').select('*', { count: 'exact', head: true }).eq('recipient', me.id).is('read_at', null)]);
     badge($('.bell'), notes.filter(isNew).length);
     badge($('[data-v=inbox]'), unread.count || 0);
+    announceSocial(notes);
   } catch {}
 }
-setInterval(badges, 30000);
+setInterval(badges, 20000);
+
+/* تنبيهات الهاتف */
+const native = () => window.Capacitor?.Plugins?.LocalNotifications;
+async function askNotify() {
+  try {
+    if (native()) return (await native().requestPermissions()).display === 'granted';
+    return 'Notification' in window && (await Notification.requestPermission()) === 'granted';
+  } catch { return false; }
+}
+async function notify(title, body) {
+  toast(`${title}: ${body}`);
+  if (store('push') !== '1') return;
+  try {
+    if (native()) await native().schedule({ notifications: [{ id: Math.floor(Math.random() * 2e9), title, body }] });
+    else if (document.hidden && Notification.permission === 'granted') new Notification(title, { body });
+  } catch {}
+}
+let lastSocial = null;
+function announceSocial(notes) {
+  const newest = notes[0] ? Date.parse(notes[0].created_at) : 0;
+  if (lastSocial !== null && newest > lastSocial && store('nsocial') !== '0') notify(nameOf(notes[0].profiles), notes[0].text);
+  lastSocial = Math.max(newest, lastSocial || 0);
+}
+let inboxChannel = null;
+function listen() {
+  if (inboxChannel) db.removeChannel(inboxChannel);
+  inboxChannel = db.channel('inbox-' + Date.now()).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `recipient=eq.${me.id}` }, async ({ new: m }) => {
+    badges();
+    if (store('nmsg') === '0' || store(`chat.${m.sender}.mute`) === '1' || (!document.hidden && location.hash === '#chat/' + m.sender)) return;
+    const { data } = await db.from('profiles').select('username,name').eq('id', m.sender).single();
+    notify(data ? nameOf(data) : 'رسالة جديدة', m.body.slice(0, 80));
+  }).subscribe();
+}
 
 /* التنقل */
 const nav = $('#nav');
-for (const [view, name, label] of [['home', 'home', 'الرئيسية'], ['search', 'search', 'بحث'], ['add', 'plus', 'جديد'], ['inbox', 'chat', 'الرسائل'], ['me', 'user', 'ملفي']]) {
+for (const [view, name, label] of [['home', 'home', 'الرئيسية'], ['reels', 'reel', 'لقطات'], ['add', 'plus', 'جديد'], ['inbox', 'chat', 'الرسائل'], ['me', 'user', 'ملفي']]) {
   const b = ib(name, label, () => go(view), 'ib' + (view === 'add' ? ' add' : ''));
   b.dataset.v = view; nav.append(b);
 }
@@ -761,12 +1033,12 @@ async function route() {
   const t = ++token;
   cleanup.splice(0).forEach(f => f());
   closeSheet(); if (viewer.open) viewer.close();
-  const [name, arg] = location.hash.slice(1).split('/');
+  const [name, arg, extra] = location.hash.slice(1).split('/');
   const page = Object.hasOwn(pages, name) ? name : 'home';
   for (const b of nav.children) b.classList.toggle('on', b.dataset.v === page);
   nav.hidden = page === 'chat';
   scrollTo(0, 0);
-  try { await pages[page](t, arg); }
+  try { await pages[page](t, arg, extra); }
   catch (e) {
     console.error(e);
     if (t === token && !app.querySelector('.chat')) app.replaceChildren(topbar('تعذّر التحميل'), empty('تحقق من الاتصال ثم أعد المحاولة.'), h('div', { className: 'pad' }, btn('إعادة المحاولة', route, 'btn wide main')));
@@ -812,12 +1084,12 @@ else {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   db.auth.onAuthStateChange((event, session) => setTimeout(async () => {
     const user = session?.user;
-    if (!user) { me = null; token++; cleanup.splice(0).forEach(f => f()); closeSheet(); if (event === 'SIGNED_OUT') history.replaceState(null, '', location.pathname); return authScreen(); }
+    if (!user) { me = null; token++; if (inboxChannel) { db.removeChannel(inboxChannel); inboxChannel = null; } cleanup.splice(0).forEach(f => f()); closeSheet(); if (event === 'SIGNED_OUT') history.replaceState(null, '', location.pathname); return authScreen(); }
     if (me?.id === user.id) return;
     me = user;
     try { profileMe = await q(db.from('profiles').select('*').eq('id', me.id).single()); }
     catch { profileMe = { username: '?', name: '', avatar: '' }; }
-    nav.hidden = false; route();
+    nav.hidden = false; lastSocial = null; listen(); route();
   }));
 }
 </script>
