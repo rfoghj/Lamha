@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "842873951703",
+    "project_id": "lamha-d719b",
+    "storage_bucket": "lamha-d719b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:842873951703:android:4b8e8062d1a6274ade2792",
+        "android_client_info": {
+          "package_name": "com.lamha.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2m9XZ73qK2oSdoeobSxaOTRkbpCPSIMo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
