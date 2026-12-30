@@ -244,6 +244,7 @@ body{font-size:14px}
 [dir=ltr] .viewer .bars i.on::after{transform-origin:left}
 [dir=rtl] .row .grow>*{text-align:right}
 [dir=ltr] .row .grow>*{text-align:left}
+.welcome .acts{margin-top:4px}
 #splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;background:var(--bg);animation:away .4s .9s forwards}
 #splash img{width:100px;height:100px;border-radius:28px}
 @keyframes away{to{opacity:0;visibility:hidden}}
@@ -535,6 +536,15 @@ const WORDS = `
 غادر|Leave|Salir
 خيارات المجموعة|Group options|Opciones del grupo
 اللغة|Language|Idioma
+تعذّر ضغط الفيديو على هذا الهاتف. اختر فيديو أقل من 10 ميغا.|Couldn't compress this video on this phone. Choose one under 10 MB.|No se pudo comprimir el video. Elige uno de menos de 10 MB.
+الفيديو أكبر من 10 ميغا.|The video is larger than 10 MB.|El video supera los 10 MB.
+جارٍ ضغط الفيديو… |Compressing video… |Comprimiendo video… 
+اختر فيديو (أول 30 ثانية)|Choose a video (first 30 seconds)|Elige un video (primeros 30 segundos)
+لك|For you|Para ti
+مرحبًا بك! أصدقاؤك ينتظرون أول لمحة منك|Welcome! Your friends are waiting for your first post|¡Hola! Tus amigos esperan tu primera publicación
+انشر أول لمحة|Share your first post|Publica por primera vez
+ادعُ صديقًا|Invite a friend|Invitar a un amigo
+انضم إليّ في لمحة 👋|Join me on Lamha 👋|Únete a mí en Lamha 👋
 📷 صورة|📷 Photo|📷 Foto
 🖼️ ملصق|🖼️ Sticker|🖼️ Sticker
 🎤 رسالة صوتية |🎤 Voice message |🎤 Mensaje de voz 
@@ -582,7 +592,7 @@ const ICON = {
 const $ = s => document.querySelector(s);
 const app = $('#app'), sheet = $('#sheet'), viewer = $('#viewer');
 const toastEl = document.querySelector('#toast');
-let feed = 'photo';
+let feed = 'all';
 let db, me, profileMe, token = 0, cleanup = [], filter = 'الكل', onlyFollowing = false, toastTimer;
 
 function h(tag, props = {}, ...kids) {
@@ -647,14 +657,75 @@ const confirmSheet = (title, label, action) => openSheet(title,
   btn(label, async () => { closeSheet(); await action(); }, 'btn wide danger'), btn(T('إلغاء'), closeSheet, 'btn wide'));
 
 /* الصور */
+const YEAR = '31536000';
 const FILTERS = { 'أصلي': 'none', 'دافئ': 'sepia(.25) saturate(1.3)', 'بارد': 'hue-rotate(12deg) saturate(1.1) brightness(1.03)', 'حيوي': 'saturate(1.6) contrast(1.1)', 'أبيض وأسود': 'grayscale(1) contrast(1.1)' };
 async function uploadVideo(file) {
-  if (file.size > 30 * 1024 * 1024) { toast(T('الفيديو أكبر من 30 ميغا.')); throw new Error('size'); }
+  if (file.size > 10 * 1024 * 1024) { toast(T('الفيديو أكبر من 10 ميغا.')); throw new Error('size'); }
   const type = ['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type) ? file.type : null;
   if (!type) { toast(T('صيغة غير مدعومة، استعمل MP4.')); throw new Error('type'); }
   const path = `${me.id}/${crypto.randomUUID()}.${type === 'video/webm' ? 'webm' : type === 'video/mp4' ? 'mp4' : 'mov'}`;
-  await q(db.storage.from('media').upload(path, file, { contentType: type }));
+  await q(db.storage.from('media').upload(path, file, { contentType: type, cacheControl: YEAR }));
   return path;
+}
+// ضغط الفيديو على الهاتف: حوالي 3.5 ميغا وأقصى مدة 30 ثانية
+const VIDEO_TARGET = 3.5 * 1024 * 1024, VIDEO_SECONDS = 30;
+async function compressVideo(file, progress = () => {}) {
+  const v = h('video', { playsInline: true, preload: 'auto' });
+  v.src = URL.createObjectURL(file);
+  try {
+    await new Promise((ok, no) => { v.onloadedmetadata = ok; v.onerror = no; setTimeout(no, 15000); });
+    // بعض الملفات لا تذكر مدتها إلا بعد القفز إلى آخرها
+    if (!Number.isFinite(v.duration)) await new Promise(ok => { v.ondurationchange = () => Number.isFinite(v.duration) && ok(); v.currentTime = 1e9; setTimeout(ok, 3000); });
+    const length = Number.isFinite(v.duration) ? Math.min(v.duration, VIDEO_SECONDS) : VIDEO_SECONDS;
+    if (file.size <= VIDEO_TARGET && v.duration <= VIDEO_SECONDS + 1) return file;
+    const type = window.MediaRecorder && ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp8,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+    if (!type) throw new Error('no recorder');
+    const scale = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight));
+    const c = h('canvas', { width: Math.round(v.videoWidth * scale / 2) * 2, height: Math.round(v.videoHeight * scale / 2) * 2 });
+    const g = c.getContext('2d');
+    let audio = null, out;
+    try {
+      audio = new AudioContext();
+      out = audio.createMediaStreamDestination();
+      audio.createMediaElementSource(v).connect(out); // الصوت يُسجل ولا يُسمع
+      await audio.resume();
+    } catch { out = null; v.muted = true; }
+    let bits = Math.min(1800000, Math.max(250000, (VIDEO_TARGET * 8 * 0.9) / length - 64000));
+    async function record() {
+      if (v.currentTime > 0.05) await new Promise(ok => { v.onseeked = ok; v.currentTime = 0; });
+      const stream = c.captureStream(30);
+      if (out) out.stream.getAudioTracks().forEach(x => stream.addTrack(x));
+      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: bits, audioBitsPerSecond: 64000 });
+      const chunks = [];
+      rec.ondataavailable = e => chunks.push(e.data);
+      const stopped = new Promise(ok => (rec.onstop = ok));
+      g.drawImage(v, 0, 0, c.width, c.height);
+      await v.play();
+      rec.start(1000);
+      await new Promise((ok, no) => {
+        let last = -1, stuck = 0;
+        const draw = setInterval(() => g.drawImage(v, 0, 0, c.width, c.height), 33);
+        const watch = setInterval(() => {
+          progress(Math.min(99, Math.round(v.currentTime / length * 100)));
+          stuck = v.currentTime === last ? stuck + 1 : 0; last = v.currentTime;
+          const done = v.ended || v.currentTime >= length;
+          if (done || stuck > 20) { clearInterval(draw); clearInterval(watch); v.pause(); done ? ok() : no(new Error('stuck')); }
+        }, 250);
+      });
+      rec.stop(); await stopped;
+      return new Blob(chunks, { type: type.split(';')[0] });
+    }
+    let blob = await record();
+    if (blob.size > VIDEO_TARGET * 1.15) { bits = Math.round(bits * VIDEO_TARGET / blob.size * 0.85); c.width = Math.round(c.width * 0.35) * 2; c.height = Math.round(c.height * 0.35) * 2; blob = await record(); }
+    audio?.close();
+    if (!blob.size || blob.size > 10 * 1024 * 1024) throw new Error('too big');
+    return blob;
+  } catch (e) {
+    console.warn(e);
+    if (file.size <= 10 * 1024 * 1024) return file;
+    toast(T('تعذّر ضغط الفيديو على هذا الهاتف. اختر فيديو أقل من 10 ميغا.'));
+    throw e;
+  } finally { v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); }
 }
 // صورة غلاف من أول الفيديو
 function poster(file) {
@@ -679,13 +750,19 @@ const removeMedia = p => db.storage.from('media').remove([p.image, p.video].filt
 async function upload(file, max = 1440, filterCss = 'none') {
   const img = await createImageBitmap(file).catch(() => null);
   if (!img) { toast(T('تعذّرت قراءة الصورة، جرّب صورة أخرى.')); throw new Error('image'); }
-  const s = Math.min(1, max / Math.max(img.width, img.height));
+  const s = Math.min(1, Math.min(max, 1080) / Math.max(img.width, img.height));
   const c = h('canvas', { width: Math.round(img.width * s), height: Math.round(img.height * s) });
   const g = c.getContext('2d'); g.filter = filterCss; g.drawImage(img, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.78));
   const path = `${me.id}/${crypto.randomUUID()}.jpg`;
-  await q(db.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' }));
+  await q(db.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', cacheControl: YEAR }));
   return path;
+}
+
+function shuffle(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
 }
 
 /* قلب الضغط المزدوج */
@@ -851,7 +928,8 @@ const pages = {
     let ids = null;
     if (onlyFollowing) ids = (await q(db.from('follows').select('following').eq('follower', me.id))).map(f => f.following).concat(me.id);
     const page = before => {
-      let query = db.from('posts').select(POST).eq('is_moment', false).eq('kind', feed).order('created_at', { ascending: false }).limit(12);
+      let query = db.from('posts').select(POST).eq('is_moment', false).order('created_at', { ascending: false }).limit(12);
+      if (feed !== 'all') query = query.eq('kind', feed);
       if (feed === 'photo' && filter !== 'الكل') query = query.eq('circle', filter);
       if (ids) query = query.in('user_id', ids);
       if (before) query = query.lt('created_at', before);
@@ -872,9 +950,10 @@ const pages = {
     const chips = h('div', { className: 'chips' },
       btn(T('من أتابعهم'), () => { onlyFollowing = !onlyFollowing; route(); }, 'chip' + (onlyFollowing ? ' on' : '')),
       ['الكل', ...CIRCLES].map(c => btn(T(c), () => { filter = c; route(); }, 'chip' + (c === filter ? ' on' : ''))));
-    const tabs = h('div', { className: 'switch' }, [['photo', T('الصور')], ['text', T('المجتمع')]].map(([k, label]) => btn(label, () => { feed = k; route(); }, feed === k ? 'on' : '')));
+    const tabs = h('div', { className: 'switch' }, [['all', T('لك')], ['photo', T('الصور')], ['text', T('المجتمع')]].map(([k, label]) => btn(label, () => { feed = k; route(); }, feed === k ? 'on' : '')));
     const ask = h('button', { type: 'button', className: 'ask', onclick: () => go('add/text') }, avatar(profileMe, 'sm'), h('span', { textContent: T('ابدأ نقاشًا، اسأل أو شارك رأيك…') }));
     if (feed === 'text') chips.hidden = true;
+    if (feed === 'all') [...chips.children].slice(1).forEach(c => (c.hidden = true));
     const list = h('div', {}, posts.map(p => postCard(p, liked.has(p.id), saved.has(p.id))));
     let oldest = posts.at(-1)?.created_at;
     const more = btn(T('عرض المزيد'), async () => {
@@ -884,8 +963,14 @@ const pages = {
       oldest = next.at(-1)?.created_at; more.disabled = false; more.hidden = next.length < 12;
     }, 'btn wide');
     more.hidden = posts.length < 12;
-    if (feed === 'photo') homeExtras(t, list);
-    app.replaceChildren(header, tabs, feed === 'photo' ? strip : ask, chips, list, h('div', { className: 'pad' }, more),
+    if (feed !== 'text') homeExtras(t, list);
+    const welcome = h('div');
+    countOf('posts', 'user_id', me.id).then(n => {
+      if (n || t !== token) return;
+      welcome.append(h('div', { className: 'card welcome' }, h('h3', { textContent: T('مرحبًا بك! أصدقاؤك ينتظرون أول لمحة منك') }),
+        h('div', { className: 'acts' }, btn(T('انشر أول لمحة'), () => go('add'), 'btn main'), btn(T('ادعُ صديقًا'), invite))));
+    });
+    app.replaceChildren(header, tabs, feed === 'text' ? ask : strip, welcome, chips, list, h('div', { className: 'pad' }, more),
       posts.length ? '' : empty(feed === 'text' ? T('لا نقاشات بعد. كن أول من يبدأ.') : T('لا توجد منشورات بعد. اضغط + لتنشر أول لمحة.')));
     badges();
   },
@@ -932,7 +1017,7 @@ const pages = {
       if (preview) URL.revokeObjectURL(preview.src);
       preview = null;
       if (!chosen) return stage.replaceChildren(h('button', { type: 'button', className: 'picker', onclick: () => file.click() }, icon(mode === 'reel' ? 'reel' : 'image'),
-        h('span', { textContent: mode === 'reel' ? T('اختر فيديو (حتى 30 ميغا)') : mode === 'text' ? T('أضف صورة (اختياري)') : T('اختر صورة') })));
+        h('span', { textContent: mode === 'reel' ? T('اختر فيديو (أول 30 ثانية)') : mode === 'text' ? T('أضف صورة (اختياري)') : T('اختر صورة') })));
       preview = h(mode === 'reel' ? 'video' : 'img', { className: 'preview', src: URL.createObjectURL(chosen), onclick: () => file.click() });
       if (mode === 'reel') Object.assign(preview, { muted: true, autoplay: true, loop: true, playsInline: true });
       else preview.style.filter = css;
@@ -955,12 +1040,13 @@ const pages = {
         const row = { caption, kind: mode === 'moment' ? 'photo' : mode, is_moment: mode === 'moment', circle: circle.value, image: '', video: '' };
         if (mode === 'reel') {
           const cover = await poster(chosen);
-          row.video = await uploadVideo(chosen);
+          row.video = await uploadVideo(await compressVideo(chosen, p => (send.textContent = T('جارٍ ضغط الفيديو… ') + p + '%')));
+          send.textContent = T('جارٍ النشر…');
           row.image = await upload(cover, 1080);
         } else if (chosen) row.image = await upload(chosen, 1440, mode === 'text' ? 'none' : css);
         await q(db.from('posts').insert(row));
         filter = 'الكل';
-        if (mode === 'reel') go('reels'); else { feed = mode === 'text' ? 'text' : 'photo'; go('home'); }
+        if (mode === 'reel') go('reels'); else { feed = mode === 'text' ? 'text' : 'all'; go('home'); }
       } catch { send.disabled = false; send.textContent = T('نشر'); }
     }, 'btn main wide');
     app.replaceChildren(topbar(T('جديد')), h('div', { className: 'pad stack' }, kinds, stage, file, filters, cap, circle, send));
@@ -969,39 +1055,45 @@ const pages = {
 
   async reels(t, start) {
     const select = () => db.from('posts').select(POST).eq('kind', 'reel');
-    let list = await q(select().order('created_at', { ascending: false }).limit(20));
+    let list = await q(select().order('created_at', { ascending: false }).limit(100));
     if (start && !list.some(p => String(p.id) === start)) list = (await q(select().eq('id', start))).concat(list);
     else if (start) list.sort((a, b) => (String(b.id) === start) - (String(a.id) === start));
+    // غير المشاهَدة أولًا، ثم البقية بترتيب عشوائي
+    const seen = new Set((store('seen') || '').split(',').filter(Boolean));
+    const first = start ? list.filter(p => String(p.id) === start) : [];
+    const rest = list.filter(p => !first.includes(p));
+    list = [...first, ...rest.filter(p => !seen.has(String(p.id))), ...shuffle(rest.filter(p => seen.has(String(p.id))))];
     const [liked, saved] = await myMarks(list);
     if (t !== token) return;
+    list.forEach(p => { p.on = liked.has(p.id); p.kept = saved.has(p.id); p.n = total(p, 'likes'); });
     if (!list.length) return app.replaceChildren(topbar(T('لقطات')), empty(T('لا توجد لقطات بعد.')), h('div', { className: 'pad' }, btn(T('انشر أول لقطة'), () => go('add/reel'), 'btn main wide')));
     let muted = store('sound') !== '1';
     const videos = [];
-    const box = h('div', { className: 'reels' }, list.map(p => {
+    const section = p => {
       const video = h('video', { src: url(p.video), poster: url(p.image), loop: true, muted, playsInline: true, preload: 'none' });
       videos.push(video);
-      let on = liked.has(p.id), kept = saved.has(p.id), n = total(p, 'likes'), busy = false;
-      const num = h('span', { textContent: n }), talk = h('span', { textContent: total(p, 'comments') });
-      const like = h('button', { type: 'button', 'aria-label': T('إعجاب'), className: on ? 'liked' : '' }, icon('heart'), num);
+      let busy = false;
+      const num = h('span', { textContent: p.n }), talk = h('span', { textContent: total(p, 'comments') });
+      const like = h('button', { type: 'button', 'aria-label': T('إعجاب'), className: p.on ? 'liked' : '' }, icon('heart'), num);
       like.onclick = async () => {
         if (busy) return; busy = true;
         try {
-          await q(on ? db.from('likes').delete().eq('post_id', p.id).eq('user_id', me.id) : db.from('likes').insert({ post_id: p.id }));
-          on = !on; n += on ? 1 : -1; like.className = on ? 'liked' : ''; num.textContent = n;
+          await q(p.on ? db.from('likes').delete().eq('post_id', p.id).eq('user_id', me.id) : db.from('likes').insert({ post_id: p.id }));
+          p.on = !p.on; p.n += p.on ? 1 : -1; like.className = p.on ? 'liked' : ''; num.textContent = p.n;
         } catch {}
         busy = false;
       };
-      const keep = h('button', { type: 'button', 'aria-label': T('حفظ'), className: kept ? 'saved' : '' }, icon('save'));
+      const keep = h('button', { type: 'button', 'aria-label': T('حفظ'), className: p.kept ? 'saved' : '' }, icon('save'));
       keep.onclick = async () => {
-        await q(kept ? db.from('saves').delete().eq('post_id', p.id).eq('user_id', me.id) : db.from('saves').insert({ post_id: p.id }));
-        kept = !kept; keep.className = kept ? 'saved' : '';
+        await q(p.kept ? db.from('saves').delete().eq('post_id', p.id).eq('user_id', me.id) : db.from('saves').insert({ post_id: p.id }));
+        p.kept = !p.kept; keep.className = p.kept ? 'saved' : '';
       };
       let tap = null;
       video.onclick = e => {
-        if (tap) { clearTimeout(tap); tap = null; if (!on) like.click(); burst(video.parentNode, e); return; }
+        if (tap) { clearTimeout(tap); tap = null; if (!p.on) like.click(); burst(video.parentNode, e); return; }
         tap = setTimeout(() => { tap = null; if (video.paused) video.play().catch(() => {}); else video.pause(); }, 260);
       };
-      return h('section', { className: 'reel' }, video,
+      return h('section', { className: 'reel', 'data-id': p.id }, video,
         h('div', { className: 'side' }, like,
           h('button', { type: 'button', 'aria-label': T('التعليقات'), onclick: () => showComments(p, c => (talk.textContent = c)) }, icon('chat'), talk),
           ib('send', T('إرسال'), () => sharePost(p), ''), keep,
@@ -1012,10 +1104,21 @@ const pages = {
           ib('more', T('خيارات'), () => postMenu(p), '')),
         h('div', { className: 'info' }, h('button', { type: 'button', onclick: () => go('u/' + p.user_id) }, avatar(p.profiles, 'sm'), h('b', { textContent: nameOf(p.profiles) })),
           h('div', { textContent: p.caption })));
-    }));
+    };
+    const box = h('div', { className: 'reels' }, list.map(section));
     app.replaceChildren(h('div', { className: 'reels-title', textContent: T('لقطات') }), box);
     const watch = new IntersectionObserver(entries => entries.forEach(e => {
       const v = e.target;
+      if (e.isIntersecting) {
+        seen.delete(v.parentNode.dataset.id); seen.add(v.parentNode.dataset.id);
+        store('seen', [...seen].slice(-500).join(','));
+        // عند آخر لقطة نضيف دورة جديدة
+        if (list.length > 1 && v === videos.at(-1) && videos.length < 400) {
+          const from = videos.length;
+          box.append(...shuffle(list).map(section));
+          videos.slice(from).forEach(x => watch.observe(x));
+        }
+      }
       if (e.isIntersecting && store('autoplay') !== '0') v.play().catch(() => {}); else v.pause();
     }), { threshold: 0.6 });
     videos.forEach(v => watch.observe(v));
@@ -1143,7 +1246,7 @@ const pages = {
     };
     app.replaceChildren(topbar(T('الإعدادات')),
       userRow(fresh, () => editProfile(fresh), T('تعديل الاسم والنبذة والصورة')),
-      ...group(T('الحساب'), item(T('كلمة السر'), null, password), item(T('المحفوظات واللقطات'), T('في ملفك الشخصي'), () => go('me')), item(T('مشاركة ملفي'), null, () => shareLink('u/' + me.id))),
+      ...group(T('الحساب'), item(T('كلمة السر'), null, password), item(T('المحفوظات واللقطات'), T('في ملفك الشخصي'), () => go('me')), item(T('مشاركة ملفي'), null, () => shareLink('u/' + me.id)), item(T('ادعُ صديقًا'), null, invite)),
       ...group(T('الخصوصية'),
         toggle(T('حساب خاص'), T('لا يرى منشوراتك إلا من تقبل متابعته'), fresh.is_private, async on => { await q(db.from('profiles').update({ is_private: on }).eq('id', me.id)); profileMe.is_private = on; }),
         toggle(T('الرسائل ممن أتابعهم فقط'), T('لا يستطيع غيرهم مراسلتك'), fresh.dm_following_only, async on => { await q(db.from('profiles').update({ dm_following_only: on }).eq('id', me.id)); }),
@@ -1173,7 +1276,7 @@ const pages = {
           await q(db.rpc('delete_account'));
           await db.auth.signOut({ scope: 'local' });
         }), null, 'danger')),
-      h('p', { className: 'empty', textContent: T('Lamha 6.0') }));
+      h('p', { className: 'empty', textContent: T('Lamha 7.0') }));
   },
 };
 
@@ -1239,6 +1342,13 @@ async function blockUser(id) {
   await q(db.from('follows').delete().eq('follower', me.id).eq('following', id));
   await q(db.from('follow_requests').delete().eq('requester', id).eq('target', me.id));
   await q(db.from('blocks').insert({ blocked: id }));
+}
+async function invite() {
+  const text = T('انضم إليّ في لمحة 👋');
+  try {
+    if (navigator.share) await navigator.share({ text, url: SITE });
+    else { await navigator.clipboard.writeText(text + ' ' + SITE); toast(T('نُسخ الرابط')); }
+  } catch (e) { if (e.name !== 'AbortError') openSheet(T('انسخ الرابط'), h('input', { value: SITE, readOnly: true, dir: 'ltr' })); }
 }
 async function shareLink(path) {
   const link = SITE + '#' + path;
@@ -1456,7 +1566,7 @@ const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(
 
 async function uploadBlob(blob, type, ext) {
   const path = `${me.id}/${crypto.randomUUID()}.${ext}`;
-  await q(db.storage.from('media').upload(path, blob, { contentType: type }));
+  await q(db.storage.from('media').upload(path, blob, { contentType: type, cacheControl: YEAR }));
   return path;
 }
 // الملصق يحافظ على الشفافية
