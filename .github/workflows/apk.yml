@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
-          grep -q 'edit_message' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
+          grep -q 'langChips' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
           mkdir www && cp index.html www/
           echo '{"name":"lamha","version":"1.0.0"}' > package.json
           echo '{"appId":"com.lamha.app","appName":"لمحة","webDir":"www","backgroundColor":"#07080d"}' > capacitor.config.json
@@ -36,10 +36,10 @@ jobs:
       - name: Icon
         run: |
           R=android/app/src/main/res
-          mkdir -p $R/drawable-v24 $R/mipmap-anydpi-v26
+          mkdir -p $R/drawable-v26 $R/mipmap-anydpi-v26
           rm -f $R/drawable-v24/ic_launcher_foreground.xml
-          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFF" android:pathData="M24 56C36 34 72 34 84 56C72 78 36 78 24 56Z"/><path android:fillColor="#1B1036" android:pathData="M40 56a14 14 0 1 0 28 0a14 14 0 1 0 -28 0"/><path android:fillColor="#FFFFFF" android:pathData="M54.5 51a4.5 4.5 0 1 0 9.0 0a4.5 4.5 0 1 0 -9.0 0"/><path android:fillColor="#FFFFFF" android:pathData="M76 22Q78 30 86 32Q78 34 76 42Q74 34 66 32Q74 30 76 22Z"/></vector>' > $R/drawable/lamha_fg.xml
-          echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="315" android:startColor="#6D3BF5" android:centerColor="#EC4899" android:endColor="#FFB020"/></shape>' > $R/drawable/lamha_bg.xml
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:pathData="M70 27V56C70 71 61 80 50 80S31 71 31 58" android:strokeWidth="13" android:strokeLineCap="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="76" android:startY="24" android:endX="30" android:endY="84" android:startColor="#4DF3FF" android:centerColor="#8B5CF6" android:endColor="#FF3D9A"/></aapt:attr></path><path android:fillColor="#FFD34D" android:pathData="M41.5 55a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0"/><path android:fillColor="#FFFFFF" android:pathData="M47 27Q48.5 34 55 35.5Q48.5 37 47 44Q45.5 37 39 35.5Q45.5 34 47 27Z"/></vector>' > $R/drawable-v26/lamha_fg.xml
+          echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="315" android:startColor="#241052" android:endColor="#07060F"/></shape>' > $R/drawable/lamha_bg.xml
           for n in ic_launcher ic_launcher_round; do
             echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/lamha_bg"/><foreground android:drawable="@drawable/lamha_fg"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
           done
