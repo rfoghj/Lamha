@@ -346,6 +346,38 @@ body{font-size:14px}
 .star{font-size:22px}.fans{font-size:13px;text-align:center}.closec{align-self:flex-start;flex:none}.closec.on{background:#2ee66b;color:#06210f}
 .update{position:fixed;z-index:60;top:10px;inset-inline:10px;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#1b1830;border:1px solid #ffffff2e;box-shadow:0 10px 30px #0009;color:#fff}
 .update b{flex:1;min-width:0;font-size:14px}.update a{background:linear-gradient(120deg,#8b5cf6,#ec4899);color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:12px;font-size:14px}.update button{color:#bbc;font-size:13px}
+.unread{background:#ff3d6a;color:#fff;border-radius:12px;padding:1px 8px;font-size:12px;font-weight:700}
+.chhead{display:flex;align-items:center;gap:10px;padding:8px 14px}.chhead .grow{min-width:0}.chhead b,.chhead small{display:block}.chhead small{opacity:.7;overflow-wrap:anywhere}
+.chpost,.chnew{display:flex;flex-direction:column;gap:8px}.chpost p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}.chpost img{width:100%;border-radius:14px;max-height:65dvh;object-fit:cover}
+.chbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chbar .chip{flex:none}.chbar small{flex:1;opacity:.6;text-align:end}.chnew textarea{resize:vertical;width:100%}.chnew .btn{margin-inline-start:auto}
+/* واجهة محدثة */
+:root{--bg:#08090f;--card:#12141f;--card2:#1b1e2c}
+.top{border-bottom:1px solid var(--line)}.top h2{font-size:21px;font-weight:700}
+.ib.bg{border-radius:16px}
+.btn{border-radius:16px;padding:11px 18px}
+.btn.main{box-shadow:0 8px 22px color-mix(in srgb,var(--a) 34%,transparent)}
+input,textarea,select{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 22%,transparent)}
+.card{border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),transparent),var(--card);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.post{border-radius:24px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.switch button.on{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--a) 34%,transparent)}
+.chip.on{background:linear-gradient(120deg,var(--a),var(--b));border-color:transparent;color:#fff}
+#app>.row,#app>.swipe>.row{width:auto;margin:0 10px 8px;padding:11px 12px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+#app>.row{width:calc(100% - 20px)}
+#app>.row.new{background:color-mix(in srgb,var(--a) 18%,var(--card));border-color:color-mix(in srgb,var(--a) 45%,transparent)}
+.stats{background:none;border:0;gap:8px}.stats button{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.stats b{background:linear-gradient(120deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover{height:150px;opacity:.9}
+.grid{gap:6px;padding:8px}.grid button{border-radius:16px}
+.tabbar{padding:6px}
+.tabbar .ib:not(.add){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:58px;height:50px}
+.tabbar .ib:not(.add)::before{content:attr(aria-label);order:1;font-size:10px;line-height:1.3;white-space:nowrap}
+.tabbar .ib.on{background:color-mix(in srgb,var(--a) 24%,transparent)}
+.tabbar .add{height:48px;border-radius:20px;box-shadow:0 8px 22px color-mix(in srgb,var(--b) 40%,transparent)}
+.sheet{border-radius:30px 30px 0 0}
+#app>.card{margin:0 10px 12px;padding:14px}
+.bignum{font-size:30px;text-align:center}
+.annbody{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;margin:0 4px 6px}
 #splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;background:var(--bg);animation:away .2s .2s forwards}
 #splash img{width:100px;height:100px;border-radius:28px}
 @keyframes away{to{opacity:0;visibility:hidden}}
@@ -853,6 +885,44 @@ const WORDS = `
 توجد نسخة جديدة|A new version is available|Hay una versión nueva
 حدّث الآن|Update now|Actualizar
 لاحقًا|Later|Luego
+القنوات|Channels|Canales
+اسم القناة|Channel name|Nombre del canal
+وصف قصير|Short description|Descripción breve
+صورة القناة|Channel photo|Foto del canal
+تعديل القناة|Edit channel|Editar canal
+قناة جديدة|New channel|Nuevo canal
+القناة عامة: يراها كل مستخدمي التطبيق.|Channels are public to all users.|Los canales son públicos.
+اكتب اسمًا من حرفين على الأقل.|Enter at least 2 characters.|Escribe al menos 2 caracteres.
+اكتشف قنوات|Discover channels|Descubre canales
+لا قنوات بعد. اضغط + لإنشاء أول قناة.|No channels yet. Tap + to create one.|Aún no hay canales. Toca + para crear uno.
+القناة|Channel|Canal
+هذه القناة لم تعد متاحة.|This channel is no longer available.|Este canal ya no está disponible.
+حذف المنشور؟|Delete post?|¿Eliminar publicación?
+انشر في قناتك…|Post to your channel…|Publica en tu canal…
+إلغاء المتابعة|Unfollow|Dejar de seguir
+إبلاغ|Report|Denunciar
+وصلنا بلاغك|Report received|Denuncia recibida
+حذف القناة|Delete channel|Eliminar canal
+حذف القناة؟|Delete channel?|¿Eliminar canal?
+انشر أول منشور في قناتك.|Publish your first post.|Publica tu primera entrada.
+لا منشورات بعد.|No posts yet.|Aún no hay publicaciones.
+بلاغات القنوات|Channel reports|Denuncias de canales
+اكتب عدد النقاط.|Enter a number of points.|Escribe la cantidad de puntos.
+الرصيد الآن: |New balance: |Saldo actual: 
+أي عدد تريد|Any amount|Cualquier cantidad
+أضف|Add|Añadir
+اخصم|Deduct|Restar
+نقاطي|My points|Mis puntos
+ابحث عن مستخدم…|Search users…|Buscar usuarios…
+ارفع الحظر|Unban|Levantar bloqueo
+احظر من النشر والمراسلة|Ban from posting and messaging|Bloquear publicaciones y mensajes
+المستخدمون|Users|Usuarios
+رسالة تظهر لكل المستخدمين عند فتح التطبيق|Shown to everyone on opening the app|Se muestra a todos al abrir la app
+إعلان للجميع|Announcement|Anuncio
+أوقف الإعلان|Stop announcement|Detener anuncio
+إعلان|Announcement|Anuncio
+فهمت|Got it|Entendido
+حسابك محظور من النشر والمراسلة.|Your account is banned from posting and messaging.|Tu cuenta tiene bloqueadas las publicaciones y los mensajes.
 رد على الصورة…|Reply to the photo…|Responde a la foto…
 `;
 const DICT = new Map();
@@ -1207,6 +1277,7 @@ viewer.onclose = () => { clearTimeout(storyTimer); stopMusic(); viewer.classList
 /* الصفحات */
 const pages = {
   async home(t) {
+    showAnnouncement().catch(() => {});
     const hour = new Date().getHours();
     const header = h('div', { className: 'top' }, h('div', { className: 'brand' }, h('img', { src: LOGO, alt: '' }),
         h('span', {}, h('b', { textContent: 'Nooka' }), h('small', { textContent: (hour < 12 ? T('صباح الخير') : T('مساء الخير')) + T('، ') + nameOf(profileMe) }))),
@@ -1360,17 +1431,30 @@ const pages = {
   },
 
   async reels(t, start) {
+    // دائمًا من الأحدث إلى الأقدم
     const select = () => db.from('posts').select(POST).eq('kind', 'reel');
-    let list = await q(select().order('created_at', { ascending: false }).limit(20));
-    if (start && !list.some(p => String(p.id) === start)) list = (await q(select().eq('id', start))).concat(list);
-    else if (start) list.sort((a, b) => (String(b.id) === start) - (String(a.id) === start));
-    const [liked, saved] = await myMarks(list);
-    const seen = new Map((await q(db.rpc('view_counts', { ids: list.map(p => p.id) })).catch(() => []) || []).map(x => [x.post_id, x.n]));
+    const older = before => { let x = select().order('created_at', { ascending: false }).limit(10); if (before) x = x.lt('created_at', before); return q(x); };
+    const target = start ? (await q(select().eq('id', start)))[0] : null;
+    let list;
+    if (target) {
+      const newer = await q(select().gt('created_at', target.created_at).order('created_at', { ascending: true }).limit(50));
+      list = [...newer.reverse(), target, ...await older(target.created_at)];
+    } else list = await older();
+    const ids = new Set(), fresh = rows => rows.filter(p => !ids.has(p.id) && ids.add(p.id));
+    list = fresh(list);
+    const liked = new Set(), saved = new Set(), seen = new Map();
+    const marks = async rows => {
+      if (!rows.length) return;
+      const [l, s] = await myMarks(rows);
+      l.forEach(x => liked.add(x)); s.forEach(x => saved.add(x));
+      (await q(db.rpc('view_counts', { ids: rows.map(p => p.id) })).catch(() => []) || []).forEach(x => seen.set(x.post_id, x.n));
+    };
+    await marks(list);
     if (t !== token) return;
     if (!list.length) return app.replaceChildren(topbar(T('لقطات')), empty(T('لا توجد لقطات بعد.')), h('div', { className: 'pad' }, btn(T('انشر أول لقطة'), () => go('add/reel'), 'btn main wide')));
     let muted = store('sound') !== '1';
     const videos = [];
-    const box = h('div', { className: 'reels' }, list.map(p => {
+    const card = p => {
       const video = h('video', { src: url(p.video), poster: url(p.image), loop: true, muted, playsInline: true, preload: 'none' });
       videos.push(video);
       video.post = p;
@@ -1406,7 +1490,8 @@ const pages = {
           ib('more', T('خيارات'), () => postMenu(p), '')),
         h('div', { className: 'info' }, h('button', { type: 'button', onclick: () => go('u/' + p.user_id) }, avatar(p.profiles, 'sm'), h('b', {}, styled(p.profiles), vmark(p.profiles), tagChip(p.profiles))),
           h('div', { textContent: p.caption }), h('small', { className: 'vc', textContent: '👁 ' + (seen.get(p.id) || 0) })));
-    }));
+    };
+    const box = h('div', { className: 'reels' }, list.map(card));
     app.replaceChildren(h('div', { className: 'reels-title', textContent: T('لقطات') }), box);
     const watch = new IntersectionObserver(entries => entries.forEach(e => {
       const v = e.target;
@@ -1416,6 +1501,24 @@ const pages = {
       if (e.isIntersecting && v.post.user_id !== me.id) v.counting = setTimeout(() => db.from('story_views').insert({ post_id: v.post.id }).then(() => {}), 2000);
     }), { threshold: 0.6 });
     videos.forEach(v => watch.observe(v));
+    if (target) box.children[list.findIndex(p => p.id === target.id)]?.scrollIntoView({ block: 'start' });
+    let loading = false, end = false;
+    box.addEventListener('scroll', async () => {
+      if (loading || end || box.scrollTop + box.clientHeight * 3 < box.scrollHeight) return;
+      loading = true;
+      try {
+        const next = fresh(await older(list.at(-1).created_at));
+        if (!next.length) end = true;
+        else {
+          await marks(next);
+          if (t !== token) return;
+          const from = videos.length;
+          list.push(...next); box.append(...next.map(card));
+          videos.slice(from).forEach(v => watch.observe(v));
+        }
+      } catch {}
+      loading = false;
+    }, { passive: true });
     cleanup.push(() => { watch.disconnect(); videos.forEach(v => { clearTimeout(v.counting); v.pause(); }); });
   },
 
@@ -2275,7 +2378,8 @@ function notesStrip(notes, likes = []) {
 
 Object.assign(pages, {
   async inbox(t, tab) {
-    const switcher = h('div', { className: 'switch' }, [['', T('خاص')], ['groups', T('المجموعات')]].map(([k, label]) => btn(label, () => go(k ? 'inbox/' + k : 'inbox'), (tab || '') === k ? 'on' : '')));
+    const switcher = h('div', { className: 'switch' }, [['', T('خاص')], ['groups', T('المجموعات')], ['channels', T('القنوات')]].map(([k, label]) => btn(label, () => go(k ? 'inbox/' + k : 'inbox'), (tab || '') === k ? 'on' : '')));
+    if (tab === 'channels') return channelList(t, switcher);
     if (tab === 'groups') {
       const [rooms, streaks, risk] = await Promise.all([q(db.rpc('my_rooms')), q(db.rpc('room_streaks')), q(db.rpc('streaks_at_risk'))]);
       if (t !== token) return;
@@ -2688,21 +2792,18 @@ function holdToPin(row, key) {
 Object.assign(pages, {
   async admin(t) {
     const [data, use] = await Promise.all([q(db.rpc('admin_panel')), q(db.rpc('admin_activity'))]);
+    const reported = await adminChannels();
     if (t !== token) return;
-    const name = h('input', { type: 'text', placeholder: T('اسم المستخدم'), dir: 'ltr' });
-    const verify = value => async () => {
-      if (!name.value.trim()) return;
-      toast(await q(db.rpc('admin_verify', { target: name.value, value })) ? T('تم') : T('لا يوجد مستخدم بهذا الاسم.'));
-    };
     const stat = (n, label) => h('div', {}, h('b', { textContent: n }), h('small', { textContent: T(label) }));
     app.replaceChildren(topbar(T('لوحة التحكم')),
       h('div', { className: 'card adminstats' }, stat(data.users, 'مستخدم'), stat(data.online, 'متصل'), stat(data.posts, 'منشور')),
       h('div', { className: 'card adminstats' }, stat(use.today_hours, 'ساعة اليوم'), stat(use.avg_hours, 'متوسط الساعات يوميًا'), stat(use.today_users, 'استعملوه اليوم')),
+      pointsCard(), usersCard(), announceCard(),
+      reported,
       h('div', { className: 'gtitle', textContent: T('النشاط خلال 24 ساعة') }),
       h('p', { className: 'empty', textContent: T('🟢 متصل الآن (النسخة الجديدة). ⚪ آخر نشاط تقريبي لمن لم يحدّث.') }),
       h('div', { className: 'card' }, use.people.length ? use.people.map(p => h('div', { className: 'row' }, h('span', { textContent: p.live ? '🟢' : '⚪' }),
         h('span', { className: 'grow' }, h('b', { textContent: p.name }), h('small', { textContent: '@' + p.username + (p.updated ? '' : ' · ' + T('نسخة قديمة')) })), h('small', { textContent: ago(p.at) }))) : empty(T('لا أحد بعد.'))),
-      h('div', { className: 'card stack' }, h('h3', { textContent: T('التوثيق') }), name, h('div', { className: 'acts' }, btn(T('وثّق'), verify(true), 'btn main'), btn(T('انزع التوثيق'), verify(false)))),
       h('div', { className: 'gtitle', textContent: T('البلاغات') }),
       ...data.reports.map(r => h('div', { className: 'card stack' },
         h('div', { className: 'row' }, r.image ? h('img', { className: 'thumb', src: url(r.image), alt: '' }) : null, h('span', { className: 'grow' }, h('b', { textContent: '@' + r.username }), h('small', { textContent: r.caption })), h('span', { className: 'count', textContent: r.n })),
@@ -2711,6 +2812,62 @@ Object.assign(pages, {
       data.reports.length ? '' : empty(T('لا بلاغات 👌')));
   },
 });
+
+/* أدوات صاحب التطبيق: النقاط، المستخدمون، الإعلان */
+async function givePoints(username, amount) {
+  amount = Math.trunc(Number(amount));
+  if (!amount) return toast(T('اكتب عدد النقاط.'));
+  const total = await q(db.rpc('admin_points', { target: username, amount }));
+  if (username === profileMe.username) profileMe.points = total;
+  toast(T('الرصيد الآن: ') + total);
+  return total;
+}
+function amountPicker(username, done) {
+  const input = h('input', { type: 'number', inputMode: 'numeric', placeholder: T('أي عدد تريد'), dir: 'ltr' });
+  const give = async n => { const total = await givePoints(username, n); if (total !== undefined) { input.value = ''; done?.(total); } };
+  return h('div', { className: 'stack' },
+    h('div', { className: 'chbar' }, ...[100, 1000, 10000, 100000].map(n => btn('+' + n, () => give(n), 'chip'))),
+    input, h('div', { className: 'acts' }, btn(T('أضف'), () => give(input.value), 'btn main'), btn(T('اخصم'), () => give(-Math.abs(input.value)))));
+}
+function pointsCard() {
+  const total = h('b', { className: 'bignum', textContent: '💎 ' + (profileMe.points || 0) });
+  return h('div', { className: 'card stack' }, h('h3', { textContent: T('نقاطي') }), total, amountPicker(profileMe.username, n => (total.textContent = '💎 ' + n)));
+}
+function usersCard() {
+  const list = h('div', {}), search = h('input', { type: 'search', placeholder: T('ابحث عن مستخدم…') });
+  let turn = 0, timer;
+  const load = async () => {
+    const mine = ++turn, rows = await q(db.rpc('admin_users', { term: search.value }));
+    if (mine !== turn) return;
+    list.replaceChildren(...(rows || []).map(u => h('button', { type: 'button', className: 'row', onclick: () => manage(u) }, avatar(u, 'sm'),
+      h('span', { className: 'grow' }, h('b', { textContent: nameOf(u) + (u.verified ? ' ✔️' : '') + (u.banned ? ' ⛔' : '') }), h('small', { textContent: `@${u.username} · #${u.num}` })),
+      h('small', { textContent: '💎 ' + u.points }))));
+    if (!rows?.length) list.replaceChildren(empty(T('لا يوجد مستخدم بهذا الاسم.')));
+  };
+  const manage = u => openSheet('@' + u.username,
+    amountPicker(u.username, () => load()),
+    btn(u.verified ? T('انزع التوثيق') : T('وثّق'), async () => { await q(db.rpc('admin_verify', { target: u.username, value: !u.verified })); closeSheet(); toast(T('تم')); load(); }, 'btn wide'),
+    u.username === profileMe.username ? null : btn(u.banned ? T('ارفع الحظر') : T('احظر من النشر والمراسلة'), async () => { await q(db.rpc('admin_ban', { target: u.username, value: !u.banned })); closeSheet(); toast(T('تم')); load(); }, 'btn wide danger'),
+    btn(T('زيارة الملف'), async () => { closeSheet(); const p = await q(db.from('profiles').select('id').eq('username', u.username).single()); go('u/' + p.id); }, 'btn wide'));
+  search.oninput = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
+  load().catch(() => {});
+  return h('div', { className: 'card stack' }, h('h3', { textContent: T('المستخدمون') }), search, list);
+}
+function announceCard() {
+  const text = h('textarea', { rows: 3, maxLength: 500, placeholder: T('رسالة تظهر لكل المستخدمين عند فتح التطبيق') });
+  const post = async body => { await q(db.rpc('admin_announce', { body })); text.value = ''; toast(T('تم')); };
+  return h('div', { className: 'card stack' }, h('h3', { textContent: '📢 ' + T('إعلان للجميع') }), text,
+    h('div', { className: 'acts' }, btn(T('نشر'), () => text.value.trim() ? post(text.value.trim()) : toast(T('اكتب شيئًا أولًا.')), 'btn main'), btn(T('أوقف الإعلان'), () => post(''))));
+}
+let annChecked = false;
+async function showAnnouncement() {
+  if (annChecked) return;
+  annChecked = true;
+  const { data } = await db.from('announcements').select('id,body').order('id', { ascending: false }).limit(1);
+  const a = data?.[0];
+  if (!a?.body || store('ann') === String(a.id) || sheet.open) return;
+  openSheet('📢 ' + T('إعلان'), h('p', { className: 'annbody', textContent: a.body }), btn(T('فهمت'), () => { store('ann', String(a.id)); closeSheet(); }, 'btn wide main'));
+}
 
 /* لقطة اليوم، تحدي الأسبوع، الحصاد، الأصدقاء المقربون، البطاقة المشاركة */
 
@@ -2862,6 +3019,100 @@ async function checkUpdate() {
 }
 setTimeout(checkUpdate, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+
+/* القنوات: صاحبها ينشر، والبقية يتابعون ويتفاعلون */
+function channelForm(channel) {
+  const name = h('input', { type: 'text', maxLength: 30, value: channel?.name || '', placeholder: T('اسم القناة') });
+  const about = h('input', { type: 'text', maxLength: 150, value: channel?.about || '', placeholder: T('وصف قصير') });
+  let file = null;
+  const photo = btn('📷 ' + T('صورة القناة'), () => pickImage(f => { file = f; photo.textContent = '✅ ' + T('صورة القناة'); }), 'btn wide');
+  openSheet(channel ? T('تعديل القناة') : T('قناة جديدة'), name, about, photo,
+    h('p', { className: 'empty', textContent: T('القناة عامة: يراها كل مستخدمي التطبيق.') }),
+    btn(channel ? T('حفظ') : T('إنشاء'), async () => {
+      if (name.value.trim().length < 2) return toast(T('اكتب اسمًا من حرفين على الأقل.'));
+      const row = { name: name.value.trim(), about: about.value.trim() };
+      if (file) row.image = await upload(file, 400);
+      if (channel) { await q(db.from('channels').update(row).eq('id', channel.id)); closeSheet(); return route(); }
+      const made = await q(db.from('channels').insert(row).select('id').single());
+      closeSheet(); go('channel/' + made.id);
+    }, 'btn wide main'));
+}
+
+async function channelList(t, switcher) {
+  const list = await q(db.rpc('channel_list'));
+  if (t !== token) return;
+  const row = c => h('button', { type: 'button', className: 'row', onclick: () => go('channel/' + c.id) }, roomAv(c),
+    h('span', { className: 'grow' }, h('b', { textContent: c.name }), h('small', { textContent: c.last || c.about || `${c.members} ${T('متابِع')}` })),
+    c.unread ? h('span', { className: 'unread', textContent: c.unread > 99 ? '99+' : c.unread }) : null);
+  const mine = (list || []).filter(c => c.joined), others = (list || []).filter(c => !c.joined);
+  app.replaceChildren(h('div', { className: 'top' }, h('h2', { textContent: T('الرسائل') }), ib('plus', T('قناة جديدة'), () => channelForm(), 'ib bg')), switcher,
+    ...mine.map(row),
+    others.length ? h('div', { className: 'gtitle', textContent: T('اكتشف قنوات') }) : '',
+    ...others.map(row),
+    list?.length ? '' : empty(T('لا قنوات بعد. اضغط + لإنشاء أول قناة.')));
+}
+
+pages.channel = async (t, id) => {
+  const [list, posts] = await Promise.all([q(db.rpc('channel_list')),
+    q(db.from('channel_posts').select('id,body,image,reactions,created_at').eq('channel_id', id).order('id', { ascending: false }).limit(60))]);
+  if (t !== token) return;
+  const c = (list || []).find(x => String(x.id) === String(id));
+  if (!c) return app.replaceChildren(topbar(T('القناة')), empty(T('هذه القناة لم تعد متاحة.')));
+  const own = c.owner === me.id;
+  if (posts.length && c.joined) q(db.rpc('read_channel', { ch: c.id, post: posts[0].id })).catch(() => {});
+
+  const react = async (p, emoji) => { await q(db.rpc('channel_react', { post: p.id, emoji })); route(); };
+  const card = p => {
+    const counts = {};
+    Object.values(p.reactions || {}).forEach(e => (counts[e] = (counts[e] || 0) + 1));
+    return h('div', { className: 'card chpost' },
+      p.body ? h('p', { textContent: p.body }) : null,
+      p.image ? h('img', { src: url(p.image), alt: '', loading: 'lazy' }) : null,
+      h('div', { className: 'chbar' },
+        ...['❤️', '😂', '🔥', '👍'].map(e => btn(e + (counts[e] ? ' ' + counts[e] : ''), () => react(p, e), 'chip' + (p.reactions?.[me.id] === e ? ' on' : ''))),
+        h('small', { textContent: ago(p.created_at) }),
+        own || profileMe.is_admin ? btn(T('حذف'), () => openSheet(T('حذف المنشور؟'), btn(T('حذف'), async () => { await q(db.from('channel_posts').delete().eq('id', p.id)); closeSheet(); route(); }, 'btn wide danger')), 'chip') : null));
+  };
+
+  let composer = null;
+  if (own) {
+    const text = h('textarea', { rows: 2, maxLength: 2000, placeholder: T('انشر في قناتك…') });
+    let file = null;
+    const photo = btn('📷', () => pickImage(f => { file = f; photo.textContent = '✅'; }), 'chip');
+    const send = btn(T('نشر'), async () => {
+      const body = text.value.trim();
+      if (!body && !file) return;
+      send.disabled = true;
+      try {
+        const image = file ? await upload(file, 1080) : '';
+        await q(db.from('channel_posts').insert({ channel_id: c.id, body, image }));
+        route();
+      } finally { send.disabled = false; }
+    }, 'btn main');
+    composer = h('div', { className: 'card chnew' }, text, h('div', { className: 'chbar' }, photo, send));
+  }
+  const menu = () => openSheet(c.name,
+    own ? btn(T('تعديل القناة'), () => channelForm(c), 'btn wide') : null,
+    !own && c.joined ? btn(T('إلغاء المتابعة'), async () => { await q(db.from('channel_members').delete().eq('channel_id', c.id).eq('user_id', me.id)); closeSheet(); route(); }, 'btn wide') : null,
+    !own ? btn(T('إبلاغ'), async () => { await db.from('channel_reports').insert({ channel_id: c.id }); closeSheet(); toast(T('وصلنا بلاغك')); }, 'btn wide danger') : null,
+    own || profileMe.is_admin ? btn(T('حذف القناة'), () => openSheet(T('حذف القناة؟'), btn(T('حذف'), async () => { await q(db.from('channels').delete().eq('id', c.id)); closeSheet(); go('inbox/channels'); }, 'btn wide danger')), 'btn wide danger') : null);
+
+  app.replaceChildren(topbar(c.name),
+    h('div', { className: 'chhead' }, roomAv(c), h('span', { className: 'grow' }, h('b', { textContent: `${c.members} ${T('متابِع')}` }), h('small', { textContent: c.about })),
+      c.joined ? null : btn(T('متابعة'), async () => { await q(db.from('channel_members').insert({ channel_id: c.id })); route(); }, 'btn main'),
+      btn('⋯', menu, 'chip')),
+    composer || '', ...posts.map(card),
+    posts.length ? '' : empty(own ? T('انشر أول منشور في قناتك.') : T('لا منشورات بعد.')));
+};
+
+// بلاغات القنوات في لوحة التحكم
+async function adminChannels() {
+  const list = await q(db.rpc('admin_channels')).catch(() => []);
+  if (!list?.length) return '';
+  return h('div', { className: 'card stack' }, h('h3', { textContent: T('بلاغات القنوات') }),
+    ...list.map(c => h('div', { className: 'row' }, h('button', { type: 'button', className: 'grow', textContent: `${c.name} (${c.n})`, onclick: () => go('channel/' + c.id) }),
+      btn(T('تجاهل'), async () => { await q(db.rpc('admin_channel_ok', { ch: c.id })); route(); }, 'chip'))));
+}
 </script>
 </body>
 </html>
