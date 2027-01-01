@@ -344,6 +344,8 @@ body{font-size:14px}
 .dailyc{display:flex;flex-direction:column;gap:8px}.dailyc img{width:100%;border-radius:16px;max-height:62dvh;object-fit:cover}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px}.tile{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;min-width:0}.tile span{font-size:26px}.tile b{font-size:24px;overflow-wrap:anywhere;text-align:center}.tile small{opacity:.7;text-align:center}
 .star{font-size:22px}.fans{font-size:13px;text-align:center}.closec{align-self:flex-start;flex:none}.closec.on{background:#2ee66b;color:#06210f}
+.update{position:fixed;z-index:60;top:10px;inset-inline:10px;display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:18px;background:#1b1830;border:1px solid #ffffff2e;box-shadow:0 10px 30px #0009;color:#fff}
+.update b{flex:1;min-width:0;font-size:14px}.update a{background:linear-gradient(120deg,#8b5cf6,#ec4899);color:#fff;text-decoration:none;font-weight:700;padding:9px 14px;border-radius:12px;font-size:14px}.update button{color:#bbc;font-size:13px}
 #splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;background:var(--bg);animation:away .2s .2s forwards}
 #splash img{width:100px;height:100px;border-radius:28px}
 @keyframes away{to{opacity:0;visibility:hidden}}
@@ -848,6 +850,9 @@ const WORDS = `
 🟢 متصل الآن (النسخة الجديدة). ⚪ آخر نشاط تقريبي لمن لم يحدّث.|🟢 Online now (new version). ⚪ Approximate last activity for older versions.|🟢 En línea (versión nueva). ⚪ Última actividad aproximada.
 نسخة قديمة|old version|versión antigua
 شارك رييل|Shared a reel|Compartió un reel
+توجد نسخة جديدة|A new version is available|Hay una versión nueva
+حدّث الآن|Update now|Actualizar
+لاحقًا|Later|Luego
 رد على الصورة…|Reply to the photo…|Responde a la foto…
 `;
 const DICT = new Map();
@@ -2839,6 +2844,24 @@ function closeToggle(initial = false) {
   paint();
   return { node, get value() { return on; } };
 }
+
+// ---------- تنبيه النسخة الجديدة (في تطبيق الهاتف فقط) ----------
+const APK_LINK = 'https://github.com/rfoghj/Lamha/releases/latest/download/app-debug.apk';
+async function checkUpdate() {
+  if (!window.BUILD || document.querySelector('.update')) return;
+  try {
+    const res = await fetch('https://api.github.com/repos/rfoghj/Lamha/releases/latest');
+    const found = res.ok && /^build-(\d+)$/.exec((await res.json()).tag_name);
+    if (!found || +found[1] <= window.BUILD) return;
+    const bar = h('div', { className: 'update' },
+      h('b', { textContent: '🚀 ' + T('توجد نسخة جديدة') }),
+      h('a', { href: APK_LINK, target: '_blank', rel: 'noopener', textContent: T('حدّث الآن') }),
+      h('button', { type: 'button', textContent: T('لاحقًا'), onclick: () => bar.remove() }));
+    document.body.append(bar);
+  } catch {}
+}
+setTimeout(checkUpdate, 3000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 </script>
 </body>
 </html>
