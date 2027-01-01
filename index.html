@@ -314,6 +314,20 @@ body{font-size:14px}
 .timed{display:block;padding:10px 14px;border-radius:14px;background:#0005;border:1px dashed #fff6;font-weight:500}.timed.done{opacity:.55;border-style:solid}
 .countdown{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#000a;color:#fff}
 .viewer .head .countdown+.ib{float:left;color:#fff}
+
+.music{display:flex;gap:8px;align-items:center;max-width:calc(100% - 20px)}
+.music>button{color:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;unicode-bidi:plaintext}
+.music>a{color:#aab;font-size:10px;white-space:nowrap}
+.sheet .music{position:static;align-self:center}
+.musicbox{display:flex;flex-direction:column;gap:6px;min-width:0}
+.picked{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.picked>span{flex:1 1 100%;font-size:13px;unicode-bidi:plaintext}
+.songs{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto}
+.songs>button{display:flex;flex-direction:column;text-align:start;padding:7px 10px;border-radius:12px;background:var(--card2);flex:none}
+.songs>button.on{outline:2px solid #8b5cf6;outline-offset:-2px}.songs small{opacity:.65;font-size:11px}
+.replabel{padding:8px 14px 0;font-size:12px;opacity:.7}
+.reposted{color:#2ee66b}.reel .vc{display:block;font-size:12px;opacity:.85}
+.storyinfo{display:block;margin-top:4px;unicode-bidi:plaintext}
+.storyrepost{flex:none}.viewer .foot input{min-width:0;flex:1}
 #splash{position:fixed;inset:0;z-index:40;display:grid;place-content:center;background:var(--bg);animation:away .2s .2s forwards}
 #splash img{width:100px;height:100px;border-radius:28px}
 @keyframes away{to{opacity:0;visibility:hidden}}
@@ -742,6 +756,39 @@ const WORDS = `
 يراها من يتابعك لمدة 24 ساعة.|Your followers see it for 24 hours.|Tus seguidores la ven durante 24 horas.
 ⏱️ صورة مؤقتة|⏱️ Timed photo|⏱️ Foto temporal
 رد على ملاحظتك: |Replied to your note: |Respondió a tu nota: 
+بوب|Pop|Pop
+راب|Hip hop|Hip hop
+لوفي|Lo-fi|Lo-fi
+هادئة|Chill|Tranquila
+حزينة|Sad|Triste
+مرحة|Happy|Alegre
+رومانسية|Love|Romántica
+إلكترونية|Electronic|Electrónica
+تراب|Trap|Trap
+فونك|Phonk|Phonk
+روك|Rock|Rock
+قيتار|Guitar|Guitarra
+بيانو|Piano|Piano
+عربية|Arabic|Árabe
+شرقية|Oriental|Oriental
+عادية|Normal|Normal
+بطيئة|Slowed|Lenta
+سريعة|Sped up|Rápida
+صوت خاص|Own sound|Sonido propio
+صوتك|Your voice|Tu voz
+إزالة|Remove|Quitar
+أغنية|Song|Canción
+جارٍ البحث…|Searching…|Buscando…
+لا نتائج. جرّب كلمة بالإنجليزية.|No results. Try an English word.|Sin resultados. Prueba una palabra en inglés.
+تعذّر جلب الأغاني. حاول لاحقًا.|Couldn't load songs. Try later.|No se pudieron cargar. Inténtalo más tarde.
+ابحث عن أغنية (بالإنجليزية)|Search for a song (in English)|Busca una canción (en inglés)
+آخر ظهور |Last seen |Última vez 
+إعادة النشر|Repost|Republicar
+أُعيد النشر 🔁|Reposted 🔁|Republicado 🔁
+أُلغيت إعادة النشر|Repost removed|Republicación quitada
+أعدت نشره|You reposted|Lo republicaste
+أعاد نشره {}|{} reposted|{} lo republicó
+رد على الصورة…|Reply to the photo…|Responde a la foto…
 `;
 const DICT = new Map();
 for (const line of WORDS.split('\n')) { const [ar, en, es] = line.split('|'); if (es !== undefined && LANG !== 'ar') DICT.set(ar, LANG === 'en' ? en : es); }
@@ -774,6 +821,7 @@ const ICON = {
   image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  repost: '<path d="M17 2l4 4-4 4"/><path d="M3 11V10a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   reel: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
@@ -881,7 +929,7 @@ function poster(file) {
     v.load();
   });
 }
-const removeMedia = p => db.storage.from('media').remove([p.image, p.video, ...(p.images || []), p.music?.startsWith('m:') ? '' : p.music].filter(Boolean));
+const removeMedia = p => db.storage.from('media').remove([p.image, p.video, ...(p.images || []), ownSound(p.music) ? p.music : ''].filter(Boolean));
 
 async function upload(file, max = 1440, filterCss = 'none') {
   const img = await createImageBitmap(file).catch(() => null);
@@ -918,6 +966,8 @@ async function myMarks(posts) {
   if (!posts.length) return [new Set(), new Set()];
   const ids = posts.map(p => p.id);
   const [l, s] = await Promise.all(['likes', 'saves'].map(t => q(db.from(t).select('post_id').eq('user_id', me.id).in('post_id', ids))));
+  const r = await q(db.from('reposts').select('post_id').eq('user_id', me.id).in('post_id', ids)).catch(() => []);
+  r.forEach(x => reposted.add(x.post_id));
   return [new Set(l.map(x => x.post_id)), new Set(s.map(x => x.post_id))];
 }
 function postCard(p, liked, saved) {
@@ -959,7 +1009,7 @@ function postCard(p, liked, saved) {
     h('div', { className: 'ph' }, avatar(p.profiles, 'sm'), who, ib('more', T('خيارات'), () => postMenu(p))),
     p.kind === 'text' && h('div', { className: 'cap', textContent: p.caption }),
     pic,
-    h('div', { className: 'pa' }, likeB, talkB, ib('send', T('إرسال'), () => sharePost(p), ''), saveB),
+    h('div', { className: 'pa' }, likeB, talkB, repostButton(p), ib('send', T('إرسال'), () => sharePost(p), ''), saveB),
     h('button', { type: 'button', className: 'pa count-n', onclick: () => showLikers(p) }, h('small', { textContent: T('من أعجبه؟') })),
     p.kind !== 'text' && p.caption && h('div', { className: 'cap', textContent: p.caption }));
 }
@@ -1040,21 +1090,33 @@ function viewStories(groups, g, i = 0) {
   };
   img.oncontextmenu = e => e.preventDefault();
   if (m.music) playMusic(m.music); else stopMusic();
-  if (m.user_id !== me.id) { db.from('story_views').insert({ post_id: m.id }).then(() => {}); store('seen.' + m.user_id, m.created_at); }
+  if (m.user_id !== me.id) { db.from('story_views').insert({ post_id: m.id }).then(() => {}); store('seen.' + (m.viaId ? 'r' + m.viaId : m.user_id), m.created_at); }
   const viewers = async () => {
     clearTimeout(storyTimer);
-    const list = await q(db.from('story_views').select('profiles(username,name,avatar,verified,equipped,tag)').eq('post_id', m.id).limit(100));
+    const [list, loves] = await Promise.all([q(db.from('story_views').select('user_id, profiles(username,name,avatar,verified,equipped,tag)').eq('post_id', m.id).limit(200)),
+      q(db.from('likes').select('user_id').eq('post_id', m.id))]);
+    const fans = new Set(loves.map(x => x.user_id));
     viewer.close();
-    openSheet(T('من شاهد') + ` (${list.length})`, list.length ? list.map(x => userRow(x.profiles, () => {})) : empty(T('لا أحد بعد.')));
+    openSheet(`${T('من شاهد')} (${list.length}) · ❤️ ${fans.size}`, list.length ? list.map(x => userRow(x.profiles, () => {}, '', fans.has(x.user_id) ? h('span', { textContent: '❤️' }) : null)) : empty(T('لا أحد بعد.')));
   };
   const react = emoji => btn(emoji, async () => {
     await q(db.from('messages').insert({ recipient: m.user_id, body: 'رد على لحظتك: ' + emoji, post_id: m.id }));
     toast(T('أُرسل الرد'));
   }, 'storyreact');
   const reply = h('input', { type: 'text', placeholder: T('رد على اللحظة…'), maxLength: 500 });
+  let loved = false;
+  const love = btn('🤍', async () => {
+    clearTimeout(storyTimer);
+    loved = !loved; love.textContent = loved ? '❤️' : '🤍';
+    await q(loved ? db.from('likes').insert({ post_id: m.id }) : db.from('likes').delete().eq('post_id', m.id).eq('user_id', me.id));
+    storyTimer = setTimeout(() => viewStories(groups, g, i + 1), 2500);
+  }, 'storyreact');
+  const seenCount = btn('👀', viewers);
+  if (m.user_id === me.id) db.from('story_views').select('user_id', { count: 'exact', head: true }).eq('post_id', m.id).then(r => (seenCount.textContent = '👀 ' + (r.count || 0)));
+  else db.from('likes').select('post_id').eq('post_id', m.id).eq('user_id', me.id).then(r => { if (r.data?.length) { loved = true; love.textContent = '❤️'; } });
   const form = h('form', { className: 'foot' }, m.user_id === me.id
-    ? [h('span', { className: 'grow', textContent: m.caption }), btn('👀 ' + T('المشاهدات'), viewers), btn(T('حذف'), async () => { await q(db.from('posts').delete().eq('id', m.id)); await db.storage.from('media').remove([m.image]); viewer.close(); route(); }, 'btn danger')]
-    : [reply, react('❤️'), react('😂'), react('🔥'), h('button', { className: 'ib bg', 'aria-label': T('إرسال') }, icon('send'))]);
+    ? [h('span', { className: 'grow', textContent: m.caption }), seenCount, btn(T('حذف'), async () => { await q(db.from('posts').delete().eq('id', m.id)); await db.storage.from('media').remove([m.image]); viewer.close(); route(); }, 'btn danger')]
+    : [reply, love, react('😂'), react('🔥'), repostButton(m, 'storyrepost'), h('button', { className: 'ib bg', 'aria-label': T('إرسال') }, icon('send'))]);
   reply.onfocus = () => clearTimeout(storyTimer);
   form.onsubmit = async e => {
     e.preventDefault(); const text = reply.value.trim(); if (!text) return;
@@ -1066,7 +1128,8 @@ function viewStories(groups, g, i = 0) {
     h('div', { style: 'display:flex;gap:10px;align-items:center' }, avatar(m.profiles, 'sm'),
       h('span', { style: 'flex:1' }, h('b', { textContent: nameOf(m.profiles) + ' ' }), h('small', { textContent: ago(m.created_at) })),
       m.user_id !== me.id && ib('more', T('خيارات'), () => { viewer.close(); postMenu(m); }),
-      ib('close', T('إغلاق'), () => viewer.close()))),
+      ib('close', T('إغلاق'), () => viewer.close())),
+    h('small', { className: 'storyinfo', textContent: [m.via ? '🔁 ' + nameOf(m.via) : '', m.music && (trackOf(m.music) || ownSound(m.music)) ? '🎵 ' + songName(m.music) : ''].filter(Boolean).join(' · ') })),
     (m.caption && m.user_id !== me.id) ? h('div', { className: 'cap', style: 'position:absolute;bottom:90px;right:0;text-shadow:0 1px 6px #000', textContent: m.caption }) : '', form);
   if (!viewer.open) viewer.showModal();
   storyTimer = setTimeout(() => viewStories(groups, g, i + 1), 5000);
@@ -1090,18 +1153,35 @@ const pages = {
       if (before) query = query.lt('created_at', before);
       return q(query);
     };
-    const [posts, moments] = await Promise.all([page(), q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name,avatar,verified,equipped,tag)')
+    const [posts, moments] = await Promise.all([page(), q(db.from('posts').select('*, profiles!posts_user_id_fkey(username,name,avatar,verified,equipped,tag,is_private)')
       .eq('is_moment', true).gt('created_at', new Date(Date.now() - 864e5).toISOString()).order('created_at').limit(100))]);
-    const [liked, saved] = await myMarks(posts);
+    let shared = [];
+    try {
+      const [mineFollows, reps, stories] = await Promise.all([q(db.from('follows').select('following').eq('follower', me.id)),
+        q(loadReposts(POST, false)), q(loadReposts('*, profiles!posts_user_id_fkey(username,name,avatar,verified,equipped,tag,is_private)', true))]);
+      const known = new Set(mineFollows.map(x => x.following).concat(me.id));
+      shared = reps.filter(r => known.has(r.user_id) && r.posts.kind === feed && (feed !== 'photo' || filter === 'الكل' || r.posts.circle === filter));
+      const day = Date.now() - 864e5;
+      moments.push(...stories.filter(r => known.has(r.user_id) && Date.parse(r.posts.created_at) > day).map(r => ({ ...r.posts, via: r.by, viaId: r.user_id })));
+    } catch {}
+    const fresh = shared.map(r => r.posts).filter((p, n, all) => !posts.some(x => x.id === p.id) && all.findIndex(x => x.id === p.id) === n).slice(0, 8);
+    const [liked, saved] = await myMarks([...posts, ...fresh, ...moments]);
     if (t !== token) return;
-    const groups = Object.values(moments.reduce((all, m) => ((all[m.user_id] ||= []).push(m), all), {}))
-      .sort((a, b) => (b[0].user_id === me.id) - (a[0].user_id === me.id));
-    const mine = groups.find(g => g[0].user_id === me.id);
+    const cardOf = p => {
+      const card = postCard(p, liked.has(p.id), saved.has(p.id)), by = shared.find(r => r.posts.id === p.id);
+      if (by) card.prepend(h('div', { className: 'replabel', textContent: '🔁 ' + (by.user_id === me.id ? T('أعدت نشره') : tr`أعاد نشره ${nameOf(by.by)}`) }));
+      return card;
+    };
+    moments.sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const keyOf = m => (m.viaId ? 'r' + m.viaId : m.user_id);
+    const groups = Object.values(moments.reduce((all, m) => ((all[keyOf(m)] ||= []).push(m), all), {}))
+      .sort((a, b) => (keyOf(b[0]) === me.id) - (keyOf(a[0]) === me.id));
+    const mine = groups.find(g => keyOf(g[0]) === me.id);
     const strip = h('div', { className: 'stories' },
       h('button', { type: 'button', className: 'scard mine', onclick: () => go('add/moment') }, icon('plus'), h('span', { textContent: T('لحظتك') })),
-      groups.map((g, n) => h('button', { type: 'button', className: 'scard' + (g !== mine && (store('seen.' + g[0].user_id) || '') >= g.at(-1).created_at ? ' seen' : ''), onclick: () => viewStories(groups, n) },
-        h('img', { className: 'bg', src: url(g.at(-1).image), alt: '' }), avatar(g[0].profiles, 'sm'),
-        h('span', { className: 'who', textContent: g === mine ? T('لحظاتي') : nameOf(g[0].profiles) }),
+      groups.map((g, n) => h('button', { type: 'button', className: 'scard' + (g !== mine && (store('seen.' + keyOf(g[0])) || '') >= g.at(-1).created_at ? ' seen' : ''), onclick: () => viewStories(groups, n) },
+        h('img', { className: 'bg', src: url(g.at(-1).image), alt: '' }), avatar(g[0].via || g[0].profiles, 'sm'),
+        h('span', { className: 'who', textContent: g === mine ? T('لحظاتي') : g[0].via ? '🔁 ' + nameOf(g[0].via) : nameOf(g[0].profiles) }),
         h('span', { className: 'left', textContent: '⏳ ' + Math.max(1, Math.ceil((Date.parse(g.at(-1).created_at) + 864e5 - Date.now()) / 36e5)) + T('سا') }))));
     const chips = h('div', { className: 'chips' },
       btn(T('من أتابعهم'), () => { onlyFollowing = !onlyFollowing; route(); }, 'chip' + (onlyFollowing ? ' on' : '')),
@@ -1109,7 +1189,7 @@ const pages = {
     const tabs = h('div', { className: 'switch' }, [['photo', T('الصور')], ['text', T('المجتمع')]].map(([k, label]) => btn(label, () => { feed = k; route(); }, feed === k ? 'on' : '')));
     const ask = h('button', { type: 'button', className: 'ask', onclick: () => go('add/text') }, avatar(profileMe, 'sm'), h('span', { textContent: T('ابدأ نقاشًا، اسأل أو شارك رأيك…') }));
     if (feed === 'text') chips.hidden = true;
-    const list = h('div', {}, posts.map(p => postCard(p, liked.has(p.id), saved.has(p.id))));
+    const list = h('div', {}, [...fresh, ...posts].map(cardOf));
     let oldest = posts.at(-1)?.created_at;
     const more = btn(T('عرض المزيد'), async () => {
       more.disabled = true;
@@ -1215,6 +1295,7 @@ const pages = {
     if (start && !list.some(p => String(p.id) === start)) list = (await q(select().eq('id', start))).concat(list);
     else if (start) list.sort((a, b) => (String(b.id) === start) - (String(a.id) === start));
     const [liked, saved] = await myMarks(list);
+    const seen = new Map((await q(db.rpc('view_counts', { ids: list.map(p => p.id) })).catch(() => []) || []).map(x => [x.post_id, x.n]));
     if (t !== token) return;
     if (!list.length) return app.replaceChildren(topbar(T('لقطات')), empty(T('لا توجد لقطات بعد.')), h('div', { className: 'pad' }, btn(T('انشر أول لقطة'), () => go('add/reel'), 'btn main wide')));
     let muted = store('sound') !== '1';
@@ -1222,6 +1303,7 @@ const pages = {
     const box = h('div', { className: 'reels' }, list.map(p => {
       const video = h('video', { src: url(p.video), poster: url(p.image), loop: true, muted, playsInline: true, preload: 'none' });
       videos.push(video);
+      video.post = p;
       let on = liked.has(p.id), kept = saved.has(p.id), n = total(p, 'likes'), busy = false;
       const num = h('span', { textContent: n }), talk = h('span', { textContent: total(p, 'comments') });
       const like = h('button', { type: 'button', 'aria-label': T('إعجاب'), className: on ? 'liked' : '' }, icon('heart'), num);
@@ -1246,22 +1328,25 @@ const pages = {
       return h('section', { className: 'reel' }, video,
         h('div', { className: 'side' }, like,
           h('button', { type: 'button', 'aria-label': T('التعليقات'), onclick: () => showComments(p, c => (talk.textContent = c)) }, icon('chat'), talk),
-          ib('send', T('إرسال'), () => sharePost(p), ''), keep,
+          repostButton(p), ib('send', T('إرسال'), () => sharePost(p), ''), keep,
           h('button', { type: 'button', textContent: muted ? '🔇' : '🔊', className: 'snd', 'aria-label': T('الصوت'), onclick: e => {
             muted = !muted; store('sound', muted ? '' : '1'); videos.forEach(v => (v.muted = muted));
             box.querySelectorAll('.snd').forEach(b => (b.textContent = muted ? '🔇' : '🔊'));
           } }),
           ib('more', T('خيارات'), () => postMenu(p), '')),
         h('div', { className: 'info' }, h('button', { type: 'button', onclick: () => go('u/' + p.user_id) }, avatar(p.profiles, 'sm'), h('b', {}, styled(p.profiles), vmark(p.profiles), tagChip(p.profiles))),
-          h('div', { textContent: p.caption })));
+          h('div', { textContent: p.caption }), h('small', { className: 'vc', textContent: '👁 ' + (seen.get(p.id) || 0) })));
     }));
     app.replaceChildren(h('div', { className: 'reels-title', textContent: T('لقطات') }), box);
     const watch = new IntersectionObserver(entries => entries.forEach(e => {
       const v = e.target;
       if (e.isIntersecting && store('autoplay') !== '0') v.play().catch(() => {}); else v.pause();
+      clearTimeout(v.counting);
+      // المشاهدة تُحسب بعد ثانيتين، مرة واحدة لكل شخص
+      if (e.isIntersecting && v.post.user_id !== me.id) v.counting = setTimeout(() => db.from('story_views').insert({ post_id: v.post.id }).then(() => {}), 2000);
     }), { threshold: 0.6 });
     videos.forEach(v => watch.observe(v));
-    cleanup.push(() => { watch.disconnect(); videos.forEach(v => v.pause()); });
+    cleanup.push(() => { watch.disconnect(); videos.forEach(v => { clearTimeout(v.counting); v.pause(); }); });
   },
 
   async p(t, id) {
@@ -1288,6 +1373,7 @@ const pages = {
     const stat = (n, label, onclick) => h('button', { type: 'button', onclick }, h('b', { textContent: n }), h('small', { textContent: label }));
     const content = h('div');
     const kinds = [['grid', T('الصور'), 'photo'], ['reel', T('اللقطات'), 'reel'], ['chat', T('النقاشات'), 'text']];
+    kinds.push(['repost', T('إعادة النشر'), 'reposts']);
     if (own) kinds.push(['save', T('المحفوظات'), 'saved']);
     const tabs = h('div', { className: 'seg' }, kinds.map(([name, label], n) => ib(name, label, () => show(n), '')));
     async function show(n) {
@@ -1297,6 +1383,10 @@ const pages = {
       if (kind === 'saved') {
         const saved = await q(db.from('saves').select('posts(id,image,caption,kind)').eq('user_id', me.id).order('created_at', { ascending: false }).limit(90));
         list = saved.map(x => x.posts).filter(Boolean);
+      }
+      if (kind === 'reposts') {
+        const shared = await q(db.from('reposts').select('posts!inner(id,image,caption,kind)').eq('user_id', id).eq('posts.is_moment', false).order('created_at', { ascending: false }).limit(90)).catch(() => []);
+        list = shared.map(x => x.posts).filter(x => x.image);
       }
       content.replaceChildren(!list.length ? empty(T('لا يوجد شيء هنا بعد.')) : kind === 'text'
         ? h('div', { style: 'padding-top:8px' }, list.map(x => h('button', { type: 'button', className: 'ask', onclick: () => go('p/' + x.id) }, h('span', { textContent: x.caption.slice(0, 120) }))))
@@ -1781,17 +1871,24 @@ function nickSheet(scope, people, done) {
 }
 
 const threadCache = new Map();
-async function openTimed(isRoom, m) {
+async function openTimed(isRoom, m, send) {
   const path = await q(db.rpc('open_timed', { is_room: isRoom, msg: m.id }));
   if (!path) return toast(T('لم تعد هذه الصورة متاحة.'));
   const count = h('b', { className: 'countdown', textContent: m.timer });
   const img = h('img', { src: url(path), alt: T('صورة مؤقتة') });
-  img.onload = () => {
-    let left = m.timer;
-    const step = () => { count.textContent = left; if (left-- <= 0) return viewer.close(); storyTimer = setTimeout(step, 1000); };
-    step();
+  let left = m.timer;
+  const step = () => { count.textContent = left; if (left-- <= 0) return viewer.close(); storyTimer = setTimeout(step, 1000); };
+  img.onload = step;
+  const field = h('input', { type: 'text', maxLength: 500, placeholder: T('رد على الصورة…') });
+  const form = h('form', { className: 'foot' }, field, h('button', { className: 'ib bg', 'aria-label': T('إرسال') }, icon('send')));
+  // العدّ يتوقف أثناء الكتابة
+  field.onfocus = () => clearTimeout(storyTimer);
+  field.onblur = () => { if (viewer.open && !field.value.trim()) { clearTimeout(storyTimer); step(); } };
+  form.onsubmit = async e => {
+    e.preventDefault(); const text = field.value.trim(); if (!text) return;
+    field.value = ''; viewer.close(); await send(text); toast(T('أُرسل الرد'));
   };
-  viewer.replaceChildren(img, h('div', { className: 'head' }, count, ib('close', T('إغلاق'), () => viewer.close())));
+  viewer.replaceChildren(img, h('div', { className: 'head' }, count, ib('close', T('إغلاق'), () => viewer.close())), form);
   viewer.showModal();
 }
 function thread(t, o) {
@@ -1848,7 +1945,7 @@ function thread(t, o) {
     const timed = m.timer > 0 && h('button', { type: 'button', className: 'timed' + (opened.includes(me.id) || (mine && opened.length) ? ' done' : ''), onclick: async e => {
       e.stopPropagation();
       if (mine || opened.includes(me.id)) return;
-      await openTimed(isRoom, m); await sync();
+      await openTimed(isRoom, m, async text => { await q(db.from(table).insert({ ...o.target, reply_to: m.id, body: text })); await sync(); bottom(); }); await sync();
     } }, mine ? (opened.length ? T('⏱️ فُتحت') : T('⏱️ لم تُفتح بعد')) : opened.includes(me.id) ? T('⏱️ شاهدتها') : `⏱️ ${T('اضغط للمشاهدة')} · ${m.timer}${T('ث')}`);
     const quoted = m.reply_to && items.get(m.reply_to);
     const img = m.image && h('img', { src: url(m.image), alt: m.sticker ? T('ملصق') : T('صورة'), className: m.sticker ? 'sticker' : '' });
@@ -2069,19 +2166,28 @@ const blockedSet = async () => new Set((await q(db.rpc('blocked_ids'))) || []);
 function notesStrip(notes) {
   const mine = notes.find(n => n.user_id === me.id);
   const edit = () => {
-    const input = h('input', { type: 'text', maxLength: 60, value: mine?.body || '', placeholder: T('بماذا تفكر؟') });
+    const input = h('input', { type: 'text', maxLength: 60, value: mine?.body === '🎵' ? '' : mine?.body || '', placeholder: T('بماذا تفكر؟') });
+    const music = musicPicker(mine?.music || '');
     openSheet(T('ملاحظتك'), h('p', { className: 'empty', textContent: T('يراها من يتابعك لمدة 24 ساعة.') }), input,
-      btn(T('نشر'), async () => { if (!input.value.trim()) return; await q(db.from('notes').upsert({ user_id: me.id, body: input.value.trim() })); closeSheet(); route(); }, 'btn wide main'),
-      mine ? btn(T('حذف'), async () => { await q(db.from('notes').delete().eq('user_id', me.id)); closeSheet(); route(); }, 'btn wide danger') : null);
+      btn(T('نشر'), async () => {
+        const song = await music.save(), body = input.value.trim() || (song ? '🎵' : '');
+        if (!body) return;
+        await q(db.from('notes').upsert({ user_id: me.id, body, music: song })); closeSheet(); route();
+      }, 'btn wide main'),
+      mine ? btn(T('حذف'), async () => { await q(db.from('notes').delete().eq('user_id', me.id)); closeSheet(); route(); }, 'btn wide danger') : null,
+      music.node);
+    sheet.addEventListener('close', () => music.stop(), { once: true });
   };
   const reply = n => {
     const input = h('input', { type: 'text', maxLength: 500, placeholder: T('اكتب رسالة…') });
-    openSheet(nameOf(n.profiles), h('p', { className: 'empty', textContent: n.body }), input,
+    openSheet(nameOf(n.profiles), h('p', { className: 'empty', textContent: n.body }), n.music ? musicChip(n.music) : null, input,
       btn(T('إرسال'), async () => { if (!input.value.trim()) return; await q(db.from('messages').insert({ recipient: n.user_id, body: 'رد على ملاحظتك: ' + input.value.trim() })); closeSheet(); go('chat/' + n.user_id); }, 'btn wide main'));
+    if (n.music) { playMusic(n.music); const chip = sheet.querySelector('.music>button'); if (chip) chip.textContent = chip.textContent.replace('▶', '❚❚'); }
+    sheet.addEventListener('close', () => stopMusic(), { once: true });
   };
   const bubble = (p, text, label, onclick) => h('button', { type: 'button', className: 'note', onclick }, h('span', { className: 'say', textContent: text }), avatar(p), h('small', { textContent: label }));
-  return h('div', { className: 'notes' }, bubble(profileMe, mine?.body || '+', T('ملاحظتك'), edit),
-    notes.filter(n => n.user_id !== me.id).map(n => bubble(n.profiles, n.body, nameOf(n.profiles), () => reply(n))));
+  return h('div', { className: 'notes' }, bubble(profileMe, mine ? (mine.music && mine.body !== '🎵' ? '🎵 ' : '') + mine.body : '+', T('ملاحظتك'), edit),
+    notes.filter(n => n.user_id !== me.id).map(n => bubble(n.profiles, (n.music && n.body !== '🎵' ? '🎵 ' : '') + n.body, nameOf(n.profiles), () => reply(n))));
 }
 
 Object.assign(pages, {
@@ -2140,7 +2246,7 @@ Object.assign(pages, {
     if (t !== token) return;
     const scope = scopeOf(id), nicks = new Map();
     const days = (streaks || []).find(s => s.other === id)?.days;
-    const title = h('b'), sub = h('small', {}, h('bdi', { textContent: isOnline(other) ? T('متصل الآن') : '@' + other.username }), days >= 2 ? ` · 🔥 ${days}` : '');
+    const title = h('b'), sub = h('small', {}, h('bdi', { textContent: presence(other) }), days >= 2 ? ` · 🔥 ${days}` : '');
     const head = h('button', { type: 'button', className: 'chathead', onclick: () => go('u/' + id) }, avatar(other, 'sm'), h('span', {}, title, h('br'), sub));
     let view;
     const settings = () => {
@@ -2153,6 +2259,15 @@ Object.assign(pages, {
         btn(T('مسح المحادثة من جهازي'), () => confirmSheet(T('تختفي الرسائل من هذا الجهاز فقط'), T('امسح'), () => { store(key('cleared'), view.last()); view.draw(); }), 'btn wide danger'),
         btn(T('حظر'), () => confirmSheet(T('حظر هذا الشخص؟'), T('احظر'), async () => { await blockUser(id); go('inbox'); }), 'btn wide danger'));
     };
+    const face = head.querySelector('.av');
+    face.classList.toggle('live', isOnline(other));
+    const watchSeen = setInterval(async () => {
+      const r = await db.from('profiles').select('last_seen').eq('id', id).single();
+      if (!r.data) return;
+      other.last_seen = r.data.last_seen;
+      sub.firstChild.textContent = presence(other); face.classList.toggle('live', isOnline(other));
+    }, 30000);
+    cleanup.push(() => clearInterval(watchSeen));
     view = thread(t, {
       isRoom: false, id, table: 'messages', scope, blocked: new Set(), nicks, head, more: ib('more', T('إعدادات المحادثة'), settings),
       target: { recipient: id }, profile: who => (who === id ? other : profileMe),
@@ -2345,79 +2460,103 @@ Object.assign(pages, {
   },
 });
 
-/* ألحان أصلية تُولَّد في الهاتف: بلا ملفات ولا حقوق */
-const TUNES = {
-  calm: ['هدوء', 'sine', 420, [0, 4, 7, 11, 7, 4, 2, 7]],
-  joy: ['فرحة', 'triangle', 210, [0, 4, 7, 12, 9, 7, 4, 7]],
-  night: ['ليل', 'sine', 500, [-3, 0, 4, 9, 7, 4, 0, 4]],
-  desert: ['صحراء', 'triangle', 300, [0, 1, 4, 5, 7, 5, 4, 1]],
-  dream: ['حلم', 'sine', 320, [0, 7, 14, 16, 14, 7, 4, 2]],
-  run: ['انطلاق', 'square', 160, [0, 0, 7, 0, 10, 7, 5, 3]],
-  rain: ['مطر', 'sine', 260, [12, 7, 9, 4, 5, 0, 2, 7]],
-  party: ['حفلة', 'sawtooth', 150, [0, 12, 7, 12, 5, 12, 7, 10]],
-};
+/* أغانٍ حقيقية برخص حرة، من Jamendo عبر Openverse */
+const GENRES = [['pop', 'بوب'], ['hip hop', 'راب'], ['lofi', 'لوفي'], ['chill', 'هادئة'], ['sad', 'حزينة'], ['happy', 'مرحة'], ['love', 'رومانسية'], ['electronic', 'إلكترونية'], ['trap', 'تراب'], ['phonk', 'فونك'], ['rock', 'روك'], ['guitar', 'قيتار'], ['piano', 'بيانو'], ['arabic', 'عربية'], ['oriental', 'شرقية']];
+const RATES = [[1, 'عادية'], [0.85, 'بطيئة'], [1.2, 'سريعة']];
+const safeLink = x => (/^https:\/\//.test(x) ? x : '');
+function trackOf(value) {
+  if (!value?.startsWith('o:')) return null;
+  try { const x = JSON.parse(value.slice(2)); return /^https:\/\/([a-z0-9-]+\.)*jamendo\.com\//.test(x.u) ? x : null; } catch { return null; }
+}
+const ownSound = v => !!v && !/^[om]:/.test(v);
+async function findSongs(term) {
+  const key = 'songs.' + term, old = store(key);
+  if (old) try { const x = JSON.parse(old); if (Date.now() - x.at < 864e5) return x.list; } catch {}
+  const res = await fetch('https://api.openverse.org/v1/audio/?source=jamendo&license=by,by-sa,cc0&page_size=20&q=' + encodeURIComponent(term));
+  if (!res.ok) throw new Error(res.status);
+  const list = ((await res.json()).results || []).map(r => ({ u: r.url, t: String(r.title || '').slice(0, 60), a: String(r.creator || '').slice(0, 40),
+    l: r.license === 'cc0' ? 'CC0' : 'CC ' + String(r.license || '').toUpperCase(), p: safeLink(r.foreign_landing_url) }))
+    .filter(x => trackOf('o:' + JSON.stringify(x)));
+  if (list.length) store(key, JSON.stringify({ at: Date.now(), list }));
+  return list;
+}
 const sound = { key: null, stop: null };
 function stopMusic() { sound.stop?.(); sound.stop = null; sound.key = null; }
 function playMusic(value) {
   stopMusic();
-  if (!value) return;
+  const song = trackOf(value);
+  if (!song && !ownSound(value)) return;
   sound.key = value;
-  if (!value.startsWith('m:')) {
-    const a = new Audio(url(value)); a.loop = true; a.play().catch(() => {});
-    sound.stop = () => a.pause();
-    return;
-  }
-  const tune = TUNES[value.slice(2)], AC = window.AudioContext || window.webkitAudioContext;
-  if (!tune || !AC) return;
-  const [, wave, step, notes] = tune, ctx = new AC();
-  let i = 0;
-  const note = () => {
-    const osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;
-    osc.type = wave; osc.frequency.value = 261.63 * 2 ** (notes[i++ % notes.length] / 12);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(wave === 'sine' || wave === 'triangle' ? 0.14 : 0.04, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + step * 0.0018);
-    osc.connect(gain).connect(ctx.destination); osc.start(now); osc.stop(now + step * 0.002);
-  };
-  note(); const timer = setInterval(note, step);
-  sound.stop = () => { clearInterval(timer); ctx.close(); };
+  const a = new Audio(song ? song.u : url(value));
+  a.loop = true;
+  if (song?.r && song.r !== 1) { a.preservesPitch = a.webkitPreservesPitch = false; a.defaultPlaybackRate = a.playbackRate = Math.min(1.5, Math.max(0.5, +song.r || 1)); }
+  a.play().catch(() => {});
+  sound.stop = () => a.pause();
 }
-const musicName = v => (v.startsWith('m:') ? T(TUNES[v.slice(2)]?.[0] || '') : T('صوت خاص'));
+const songName = v => { const s = trackOf(v); return s ? `${s.t} · ${s.a}${s.r < 1 ? ' · ' + T('بطيئة') : s.r > 1 ? ' · ' + T('سريعة') : ''}` : T('صوت خاص'); };
 function musicChip(value) {
-  const chip = h('button', { type: 'button', className: 'music', textContent: '🎵 ' + musicName(value) + ' ▶', onclick: e => {
+  const song = trackOf(value);
+  if (!song && !ownSound(value)) return null;
+  const play = h('button', { type: 'button', textContent: '▶ ' + songName(value) });
+  play.onclick = e => {
     e.stopPropagation();
     const on = sound.key === value;
-    document.querySelectorAll('.music').forEach(x => (x.textContent = x.textContent.replace('❚❚', '▶')));
-    if (on) stopMusic(); else { playMusic(value); chip.textContent = chip.textContent.replace('▶', '❚❚'); }
-  } });
-  return chip;
+    document.querySelectorAll('.music>button').forEach(x => (x.textContent = x.textContent.replace('❚❚', '▶')));
+    if (on) stopMusic(); else { playMusic(value); play.textContent = play.textContent.replace('▶', '❚❚'); }
+  };
+  return h('div', { className: 'music', onclick: e => e.stopPropagation() }, play,
+    song?.p ? h('a', { href: song.p, target: '_blank', rel: 'noopener', textContent: song.l }) : null);
 }
-// اختيار الموسيقى عند النشر
-function musicPicker() {
-  let value = '', recording = null, rec = null;
-  const list = h('div', { className: 'filters' });
-  const paint = () => list.replaceChildren(
-    ...[['', T('بلا موسيقى')], ...Object.entries(TUNES).map(([k, t]) => ['m:' + k, '🎵 ' + T(t[0])])].map(([v, label]) => btn(label, () => { value = v; recording = null; if (v) playMusic(v); else stopMusic(); paint(); }, 'chip' + (!recording && value === v ? ' on' : ''))),
-    btn(rec ? T('⏹ أوقف التسجيل') : T('🎙️ سجّل صوتك'), async () => {
-      if (rec) return rec.stop();
-      stopMusic();
-      let stream;
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast(T('اسمح للتطبيق باستعمال الميكروفون.')); }
-      const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported(x)), chunks = [];
-      rec = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 48000 });
-      const limit = setTimeout(() => rec?.stop(), 30000);
-      rec.ondataavailable = e => chunks.push(e.data);
-      rec.onstop = () => { clearTimeout(limit); stream.getTracks().forEach(x => x.stop()); recording = new Blob(chunks, { type: type.split(';')[0] }); rec = null; paint(); };
-      cleanup.push(() => { if (rec) rec.stop(); });
-      rec.start(); paint();
-    }, 'chip' + (recording || rec ? ' on' : '')));
+// اختيار الأغنية: للمنشور واللحظة والملاحظة
+function musicPicker(initial = '') {
+  let kept = initial, song = trackOf(initial), rate = song?.r || 1, recording = null, rec = null, list = [], n = 0;
+  const chips = h('div', { className: 'filters' }), speeds = h('div', { className: 'filters' }), results = h('div', { className: 'songs' });
+  const picked = h('div', { className: 'picked' });
+  const current = () => (song ? 'o:' + JSON.stringify({ ...song, r: rate }) : kept);
+  const paint = () => {
+    speeds.hidden = !song;
+    speeds.replaceChildren(...RATES.map(([v, label]) => btn(T(label), () => { rate = v; playMusic(current()); paint(); }, 'chip' + (rate === v ? ' on' : ''))));
+    picked.replaceChildren(song || kept || recording ? h('span', { textContent: '🎵 ' + (recording ? T('صوتك') : songName(current())) }) : '',
+      song || kept || recording ? btn(T('إزالة'), () => { song = null; kept = ''; recording = null; stopMusic(); paint(); }, 'chip') : '',
+      btn(rec ? T('⏹ أوقف التسجيل') : T('🎙️ سجّل صوتك'), record, 'chip' + (rec ? ' on' : '')));
+    results.replaceChildren(...list.map(x => h('button', { type: 'button', className: song?.u === x.u ? 'on' : '', onclick: () => { song = x; kept = ''; recording = null; playMusic(current()); paint(); } },
+      h('b', { textContent: x.t }), h('small', { textContent: `${x.a} · ${x.l}` }))));
+  };
+  async function load(term) {
+    const mine = ++n;
+    results.replaceChildren(h('p', { className: 'empty', textContent: T('جارٍ البحث…') }));
+    let found = null;
+    try { found = await findSongs(term); } catch {}
+    if (mine !== n) return;
+    list = found || [];
+    paint();
+    if (!list.length) results.replaceChildren(h('p', { className: 'empty', textContent: found ? T('لا نتائج. جرّب كلمة بالإنجليزية.') : T('تعذّر جلب الأغاني. حاول لاحقًا.') }));
+  }
+  async function record() {
+    if (rec) return rec.stop();
+    stopMusic();
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { return toast(T('اسمح للتطبيق باستعمال الميكروفون.')); }
+    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(x => MediaRecorder.isTypeSupported(x)), chunks = [];
+    rec = new MediaRecorder(stream, { mimeType: type, audioBitsPerSecond: 48000 });
+    const limit = setTimeout(() => rec?.stop(), 30000);
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => { clearTimeout(limit); stream.getTracks().forEach(x => x.stop()); recording = new Blob(chunks, { type: type.split(';')[0] }); song = null; kept = ''; rec = null; paint(); };
+    cleanup.push(() => { if (rec) rec.stop(); });
+    rec.start(); paint();
+  }
+  chips.replaceChildren(...GENRES.map(([term, label], i) => btn(T(label), () => { [...chips.children].forEach((c, j) => c.classList.toggle('on', i === j)); load(term); }, 'chip')));
+  const find = h('input', { type: 'search', placeholder: T('ابحث عن أغنية (بالإنجليزية)') });
+  find.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (find.value.trim()) load(find.value.trim().toLowerCase()); } };
   paint();
   return {
-    node: h('div', {}, h('div', { className: 'gtitle', textContent: T('موسيقى') }), list),
+    node: h('div', { className: 'musicbox' }, h('div', { className: 'gtitle', textContent: T('أغنية') }), picked, speeds, chips, find, results),
+    stop() { rec?.stop(); stopMusic(); },
     async save() {
+      if (rec) await new Promise(done => { rec.addEventListener('stop', done, { once: true }); rec.stop(); });
       stopMusic();
-      if (!recording) return value;
-      return uploadBlob(recording, recording.type, recording.type === 'audio/mp4' ? 'm4a' : recording.type.slice(6));
+      if (recording) return uploadBlob(recording, recording.type, recording.type === 'audio/mp4' ? 'm4a' : recording.type.slice(6));
+      return current();
     },
   };
 }
@@ -2430,10 +2569,25 @@ function carousel(p) {
   return [strip, dots];
 }
 // متصل الآن
-const isOnline = p => !!p?.last_seen && Date.now() - Date.parse(p.last_seen) < 150000;
-function ping() { if (me && !document.hidden) db.rpc('ping', { visible: store('online') !== '0' }); }
+const isOnline = p => !!p?.last_seen && Date.now() - Date.parse(p.last_seen) < 180000;
+const presence = p => (isOnline(p) ? T('متصل الآن') : p.last_seen ? T('آخر ظهور ') + ago(p.last_seen) : '@' + p.username);
+function ping() { if (me && !document.hidden) db.rpc('ping', { visible: store('online') !== '0' }).then(() => {}, () => {}); }
 setInterval(ping, 60000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else ping(); });
+// إعادة النشر
+const reposted = new Set();
+async function repost(id, mark) {
+  const on = !reposted.has(id);
+  await q(on ? db.from('reposts').insert({ post_id: id }) : db.from('reposts').delete().eq('post_id', id).eq('user_id', me.id));
+  reposted[on ? 'add' : 'delete'](id);
+  mark(on); toast(on ? T('أُعيد النشر 🔁') : T('أُلغيت إعادة النشر'));
+}
+function repostButton(p, cls = '') {
+  const b = ib('repost', T('إعادة النشر'), () => repost(p.id, on => b.classList.toggle('reposted', on)), cls + (reposted.has(p.id) ? ' reposted' : ''));
+  return p.user_id === me.id || p.profiles?.is_private ? null : b;
+}
+const loadReposts = (fields, moment) => db.from('reposts').select(`user_id, by:profiles!reposts_user_id_fkey(username,name,avatar,verified,equipped,tag), posts!inner(${fields})`)
+  .eq('posts.is_moment', moment).gt('created_at', new Date(Date.now() - (moment ? 1 : 3) * 864e5).toISOString()).order('created_at', { ascending: false }).limit(40);
 // تثبيت المحادثات (على هذا الهاتف)
 const pinned = key => store('pin.' + key) === '1';
 function holdToPin(row, key) {
