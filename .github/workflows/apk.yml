@@ -12,10 +12,10 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: |
-          grep -q 'checkUpdate' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
+          grep -q 'startCall' index.html || { echo "::error::index.html is the OLD version. Upload the new one."; exit 1; }
           mkdir www && cp index.html www/
           echo '{"name":"lamha","version":"1.0.0"}' > package.json
-          echo '{"appId":"com.lamha.app","appName":"Nooka","webDir":"www","backgroundColor":"#07080d"}' > capacitor.config.json
+          echo '{"appId":"com.lamha.app","appName":"Nooka","webDir":"www","backgroundColor":"#061019"}' > capacitor.config.json
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7 @capacitor/local-notifications@7 @supabase/supabase-js@2.45.4
           cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/
           sed -i 's|https://cdn.jsdelivr.net/npm/@supabase[^"]*|supabase.js|' www/index.html
@@ -32,20 +32,22 @@ jobs:
           npx cap sync android
       - name: Dark bars, keyboard, microphone
         run: |
-          sed -i '/name="AppTheme.NoActionBar"/a <item name="android:windowBackground">#07080D</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#07080D</item><item name="android:navigationBarColor">#07080D</item><item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>' android/app/src/main/res/values/styles.xml
+          sed -i '/name="AppTheme.NoActionBar"/a <item name="android:windowBackground">#061019</item><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#061019</item><item name="android:navigationBarColor">#061019</item><item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>' android/app/src/main/res/values/styles.xml
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's|android:name=".MainActivity"|android:name=".MainActivity" android:windowSoftInputMode="adjustResize"|' $M
-          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/></manifest>|' $M
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-permission android:name="android.permission.CAMERA"/><uses-feature android:name="android.hardware.camera" android:required="false"/></manifest>|' $M
           grep -q adjustResize $M && grep -q RECORD_AUDIO $M
       - name: Icon
         run: |
           R=android/app/src/main/res
           mkdir -p $R/drawable-v26 $R/mipmap-anydpi-v26
           rm -f $R/drawable-v24/ic_launcher_foreground.xml
-          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:pathData="M34 78V52C34 39 43 31 54 31S74 39 74 52V78" android:strokeColor="#FFFFFF" android:strokeWidth="13" android:strokeLineCap="round"/><path android:fillColor="#FFFFFF" android:pathData="M46 62a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"/></vector>' > $R/drawable-v26/lamha_fg.xml
-          echo '<shape xmlns:android="http://schemas.android.com/apk/res/android"><gradient android:angle="315" android:startColor="#FFB020" android:centerColor="#FF3D7F" android:endColor="#6D3BF5"/></shape>' > $R/drawable/lamha_bg.xml
+          mkdir -p $R/drawable
+          grep -o "const APPFG = 'data:image/png;base64,[^']*" index.html | sed 's/.*base64,//' | base64 -d > $R/drawable/lamha_fg_img.png
+          grep -o "const APPBG = 'data:image/jpeg;base64,[^']*" index.html | sed 's/.*base64,//' | base64 -d > $R/drawable/lamha_bg_img.jpg
+          test -s $R/drawable/lamha_fg_img.png && test -s $R/drawable/lamha_bg_img.jpg
           for n in ic_launcher ic_launcher_round; do
-            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/lamha_bg"/><foreground android:drawable="@drawable/lamha_fg"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
+            echo '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/lamha_bg_img"/><foreground android:drawable="@drawable/lamha_fg_img"/></adaptive-icon>' > $R/mipmap-anydpi-v26/$n.xml
           done
       - name: Signing key
         env:
